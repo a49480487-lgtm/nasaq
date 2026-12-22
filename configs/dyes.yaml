@@ -1,0 +1,6 @@
+# Prices are PLACEHOLDERS (arbitrary units per 1% owf). Replace with real factory prices.
+dyes:
+  yellow: {price: 8.0,  max_pct: 3.0, display_hex: "#E8B923"}
+  red:    {price: 12.0, max_pct: 3.0, display_hex: "#C8344B"}
+  blue:   {price: 10.0, max_pct: 3.0, display_hex: "#2B63B5"}
+cost_reference: 20.0   # used to normalise cost against deltaE in the search objective

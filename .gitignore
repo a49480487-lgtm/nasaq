@@ -1,0 +1,18 @@
+.venv/
+venv/
+__pycache__/
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+*.db
+data/.jwt_secret
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+.env
+
+# Secrets & local runtime DB
+data/.jwt_secret
+data/app.db
+data/app.db-*
+.env

@@ -1,0 +1,190 @@
+{
+  "model": "FabricModel v1 (5-member XGBoost ensemble per target)",
+  "trained_on": "2026-12-21",
+  "features": [
+    "stitch_length_mm10",
+    "yarn_count_ne",
+    "machine_diameter_in",
+    "fabric_diameter_in"
+  ],
+  "train_rows": 24590,
+  "test_rows": 6827,
+  "domain": {
+    "stitch_length_mm10": [
+      26.0,
+      30.0
+    ],
+    "yarn_count_ne": [
+      22.0,
+      34.0
+    ],
+    "machine_diameter_in": [
+      30.0,
+      40.0
+    ],
+    "fabric_diameter_in": [
+      60.0,
+      82.0
+    ]
+  },
+  "full_range": {
+    "stitch_length_mm10": [
+      25.0,
+      46.0
+    ],
+    "yarn_count_ne": [
+      14.0,
+      50.0
+    ],
+    "machine_diameter_in": [
+      24.0,
+      40.0
+    ],
+    "fabric_diameter_in": [
+      28.0,
+      86.0
+    ]
+  },
+  "gsm_constraints": "monotone: GSM decreases with stitch length and yarn count, increases with tightness (physics prior; costs ~0.4 g/m2 MAE)",
+  "gsm": {
+    "label_source": "REAL (Training/Testing_Data_cleaned.xlsx, 100% cotton single jersey, gauge 24)",
+    "mae": 1.5396359037022405,
+    "rmse": 2.898838367412122,
+    "r2": 0.936548849000941,
+    "baseline_mae_mean_predictor": 9.19288078999771,
+    "within_5pct": 0.9600117181778234,
+    "baseline_mae_linear_regression": 2.5308566854987635,
+    "unseen_combination_cv": {
+      "mae": 2.3950448989868165,
+      "r2": 0.8468548774719238,
+      "folds": 5
+    },
+    "extended_unseen_combination_cv": {
+      "mae": 1.7988256692886353,
+      "r2": 0.9036336421966553,
+      "folds": 5,
+      "extra_inputs": [
+        "fabric_details",
+        "yarn_process",
+        "comments"
+      ],
+      "vocab": {
+        "fabric_details": [
+          "100% Cotton Organic s/j",
+          "100% Cotton S/J",
+          "S/J (BARCELONA) 100% BCI cotton",
+          "S/J (Barcelona) 100% BCI cotton",
+          "S/J (Tulear) 100% BCI cotton",
+          "S/J 100 % BCI Cotton",
+          "S/J 100% BCI COMBED COTTON",
+          "S/J 100% BCI COTTON",
+          "S/J 100% BCI COTTON OPEN END",
+          "S/J 100% CARD COTTON",
+          "S/J 100% CARD COTTON BCI",
+          "S/J 100% CMIA COTTON",
+          "S/J 100% COMBED COMPACT COTTON",
+          "S/J 100% COMBED COMPACT COTTON BCI",
+          "S/J 100% COMBED COMPACT COTTON ORGANIC",
+          "S/J 100% COMBED COTTON BCI",
+          "S/J 100% COMBED COTTON ORGANIC",
+          "S/J 100% COTTON",
+          "S/J 100% COTTON 95% COTTON 5% VISCOSE BCI",
+          "S/J 100% COTTON BCI",
+          "S/J 100% COTTON BIO",
+          "S/J 100% COTTON MELANGE",
+          "S/J 100% COTTON MELANGE ORGANIC",
+          "S/J 100% COTTON ORGANIC",
+          "S/J 100% Cotton",
+          "S/J 100% IN-CONVERSION COTTON",
+          "S/J 100% ORGANIC COMBED COTTON",
+          "S/J 100% ORGANIC COTTON",
+          "S/J 100% Organic Cotton",
+          "S/J 100% TRANSITIONAL COTTON",
+          "S/J ENG STRIPE 100% COTTON",
+          "S/J ENG STRIPE 100% COTTON BCI",
+          "S/J YD 100% BCI COTTON",
+          "S/J YD 100% COMBED COMPACT COTTON ORGANIC",
+          "S/J YD 100% COTTON",
+          "S/J YD 100% COTTON BCI",
+          "S/J YD 100% COTTON ORGANIC",
+          "S/J YD 100% ORGANIC COTTON",
+          "S/J(BARCELONA) 100% BCI Cotton",
+          "S/J(Barcelona) 100% BCI cotton",
+          "SINGLE JERSEY 100% ORGANIC COTTON",
+          "SINGLE JERSEY 100% Organic Cotton",
+          "SLUB JERSEY 100% COMBED COMPACT COTTON ORGANIC",
+          "SLUB JERSEY 100% COTTON",
+          "SLUB JERSEY 100% COTTON BCI",
+          "SLUB S/J 100% BCI COTTON",
+          "SLUB S/J 100% COMBED COMPACT COTTON ORGANIC",
+          "SLUB S/J 100% COTTON",
+          "SLUB S/J 100% COTTON BCI",
+          "SLUB S/J 100% COTTON ORGANIC",
+          "SLUB S/J 100% ORGANIC COTTON",
+          "Single Jersey 100% Org Cotton",
+          "Single Jersey 100% Organic Cotton",
+          "Single Jersey 100% Organic cotton",
+          "Y/D STRIPE S/J 100% COTTON",
+          "Y/D STRIPE S/J 100% ORGANIC COTTON"
+        ],
+        "yarn_process": [
+          "CH",
+          "CH BCI",
+          "CH COMP",
+          "CH COMP BCI",
+          "CH COMP ORGANIC",
+          "CH COMP ORGNIC",
+          "CH ORGANIC",
+          "IC2-CH",
+          "KH BCI",
+          "WHITE-CH BCI",
+          "WHITE-CH COMP BCI",
+          "WHITE-KH BCI",
+          "other"
+        ],
+        "comments": [
+          "AOP",
+          "D Out of Range",
+          "D Out of Range; AOP",
+          "Dark Color Avoided",
+          "Dark Color Avoided; AOP",
+          "Dark Color Avoided; D Out of Range",
+          "Dark Color Avoided; SL Out of Range",
+          "Dark Color Avoided; SL Out of Range; AOP",
+          "Dark Color Avoided; SL Out of Range; YC out of Range",
+          "Dark Color Avoided; YC Out of Range",
+          "SL Out of Range",
+          "SL Out of Range; AOP",
+          "SL Out of Range; YC Out of Range",
+          "SL Out of Range; YC Out of Range; AOP",
+          "YC Out of Range",
+          "YC Out of Range; AOP",
+          "YC Out of Range; D Out of Range",
+          "none"
+        ]
+      },
+      "defaults": {
+        "fabric_details": "S/J 100% COTTON",
+        "yarn_process": "CH BCI",
+        "comments": "none"
+      }
+    },
+    "label_noise_floor_mae": 1.1293276931290812,
+    "coverage_2sigma": 0.2989600117181778
+  },
+  "thickness_mm": {
+    "label_source": "SYNTHETIC (packing-density formula; no measured thickness in the data)",
+    "mae": 0.03563275024470777,
+    "rmse": 0.044767226370440866,
+    "r2": 0.370452469255126,
+    "baseline_mae_mean_predictor": 0.04545355150080181,
+    "within_5pct": 0.5800498022557492
+  },
+  "test_input_overlap_with_train": 0.9622088765197012,
+  "notes": [
+    "Test set covers a narrower range than training (stitch length 26.5-30, Ne 22-34).",
+    "Single fabric structure only: single jersey, 100 % cotton.",
+    "'domain' is the range holding 98 % of the training data (stitch length 26-30 mm/10 loops); predictions outside it are extrapolations.",
+    "Thickness metrics measure agreement with the synthetic formula, not with real measurements."
+  ]
+}

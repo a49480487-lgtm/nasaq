@@ -1,0 +1,582 @@
+{
+  "name": "Hybrid Forward Shade Predictor",
+  "version": "v2.0-calibrated",
+  "status": "Prototype, real-calibrated dyes, simulated process, calibrated intervals",
+  "data_source": "synthetic process data (v2-2026-12) + dye spectra calibrated on real PolyU measurements",
+  "architecture": "Kubelka-Munk physics + XGBoost residual ensemble (5 bootstrap members)",
+  "optimizer": "Chance-constrained differential evolution (P(pass) and cost), see /api/recommend",
+  "substrate": "100% cotton, reactive dyes (simulated process)",
+  "instrument": "Simulated spectra, D65/10 deg, plus F11 and A for colour inconstancy",
+  "trained_on": "2026-12-21",
+  "training_samples": 2643,
+  "validation_samples": 567,
+  "test_samples": 567,
+  "ood_samples": 223,
+  "ood_definition": "Green-ish mixtures (no red, yellow > 1 % and blue > 1 %) excluded from training",
+  "baseline_physics_mean_de": {
+    "test": 5.72328615503602,
+    "ood": 7.006963548136626
+  },
+  "metrics": {
+    "test": {
+      "n": 567,
+      "mean_de": 0.5915219943203561,
+      "median_de": 0.4711687845399208,
+      "p90_de": 1.0850138604744821,
+      "within_1_de": 0.8800705467372134,
+      "within_2_de": 0.9788359788359788,
+      "r2_mean": 0.9987693803018157,
+      "coverage_2sigma": 0.496766607877719,
+      "channels": [
+        {
+          "channel": "L*",
+          "mae": 0.5300778620780908,
+          "rmse": 0.7177817900142688,
+          "r2": 0.9974829207154865
+        },
+        {
+          "channel": "a*",
+          "mae": 0.2967071058768237,
+          "rmse": 0.48319498216594686,
+          "r2": 0.9993576310597425
+        },
+        {
+          "channel": "b*",
+          "mae": 0.3678803611981082,
+          "rmse": 0.6184349822519141,
+          "r2": 0.9994675891302185
+        }
+      ],
+      "by_family": [
+        {
+          "family": "Blue / Navy",
+          "n": 87,
+          "mean_de": 0.5409206989006128,
+          "p90_de": 0.9616291806756925
+        },
+        {
+          "family": "Green / Olive",
+          "n": 30,
+          "mean_de": 0.7083423472537874,
+          "p90_de": 1.049767890938798
+        },
+        {
+          "family": "Greys / neutrals",
+          "n": 27,
+          "mean_de": 0.6891350485912062,
+          "p90_de": 1.108783820926638
+        },
+        {
+          "family": "Orange / Brown",
+          "n": 129,
+          "mean_de": 0.5517288225299622,
+          "p90_de": 1.0906945136860136
+        },
+        {
+          "family": "Pastels (L* > 70)",
+          "n": 61,
+          "mean_de": 0.5782147458038849,
+          "p90_de": 1.1082754097145102
+        },
+        {
+          "family": "Purple / Violet",
+          "n": 47,
+          "mean_de": 0.44416661198902996,
+          "p90_de": 0.6768138499540866
+        },
+        {
+          "family": "Red / Burgundy",
+          "n": 129,
+          "mean_de": 0.5757997090535374,
+          "p90_de": 0.9968956960573779
+        },
+        {
+          "family": "Yellow / Gold",
+          "n": 57,
+          "mean_de": 0.8224182879635016,
+          "p90_de": 1.5779088628568765
+        }
+      ],
+      "error_distribution": [
+        {
+          "bin": "0-0.25",
+          "count": 102
+        },
+        {
+          "bin": "0.25-0.5",
+          "count": 198
+        },
+        {
+          "bin": "0.5-0.75",
+          "count": 123
+        },
+        {
+          "bin": "0.75-1.0",
+          "count": 76
+        },
+        {
+          "bin": "1.0-1.25",
+          "count": 32
+        },
+        {
+          "bin": "1.25-1.5",
+          "count": 10
+        },
+        {
+          "bin": "1.5-2.0",
+          "count": 14
+        },
+        {
+          "bin": "2.0-3.0",
+          "count": 9
+        },
+        {
+          "bin": ">3.0",
+          "count": 3
+        }
+      ],
+      "by_illuminant": {
+        "D65": {
+          "mean_de": 0.5367875930773067,
+          "p90_de": 1.1466987379487505
+        },
+        "F11": {
+          "mean_de": 0.5336997581020347,
+          "p90_de": 1.1401366299935027
+        },
+        "A": {
+          "mean_de": 0.5261964299267051,
+          "p90_de": 1.1162615402789846
+        }
+      },
+      "colour_inconstancy": {
+        "mean": 5.9046436383268555,
+        "p90": 9.76010644480184
+      },
+      "calibration": {
+        "nominal": 0.9,
+        "empirical": 0.9223985890652557,
+        "median_width": 1.304369753693183,
+        "p90_width": 2.3575470833456333,
+        "n_cal": 567
+      },
+      "p_pass_at_1": 0.802584225276759,
+      "coverage_by_family": [
+        {
+          "family": "Blue / Navy",
+          "n": 87,
+          "empirical": 0.9540229885057471,
+          "mean_bound": 1.4224879895438276,
+          "mean_de": 0.5409206989006128
+        },
+        {
+          "family": "Green / Olive",
+          "n": 30,
+          "empirical": 0.9666666666666667,
+          "mean_bound": 1.3657259602459582,
+          "mean_de": 0.7083423472537874
+        },
+        {
+          "family": "Greys / neutrals",
+          "n": 27,
+          "empirical": 0.9259259259259259,
+          "mean_bound": 1.5556247380425305,
+          "mean_de": 0.6891350485912062
+        },
+        {
+          "family": "Orange / Brown",
+          "n": 129,
+          "empirical": 0.8992248062015504,
+          "mean_bound": 1.3410639838073457,
+          "mean_de": 0.5517288225299622
+        },
+        {
+          "family": "Pastels (L* > 70)",
+          "n": 61,
+          "empirical": 0.9016393442622951,
+          "mean_bound": 1.0627185955758063,
+          "mean_de": 0.5782147458038849
+        },
+        {
+          "family": "Purple / Violet",
+          "n": 47,
+          "empirical": 0.8936170212765957,
+          "mean_bound": 1.2229146297584101,
+          "mean_de": 0.44416661198902996
+        },
+        {
+          "family": "Red / Burgundy",
+          "n": 129,
+          "empirical": 0.9534883720930233,
+          "mean_bound": 1.6771467457268439,
+          "mean_de": 0.5757997090535374
+        },
+        {
+          "family": "Yellow / Gold",
+          "n": 57,
+          "empirical": 0.8771929824561403,
+          "mean_bound": 1.4958684409194618,
+          "mean_de": 0.8224182879635016
+        }
+      ],
+      "coverage_curve": [
+        {
+          "nominal": 0.8,
+          "empirical": 0.8024691358024691,
+          "median_width": 0.8630793491164617,
+          "p90_width": 1.5840998784800213
+        },
+        {
+          "nominal": 0.9,
+          "empirical": 0.9029982363315696,
+          "median_width": 1.239600047010197,
+          "p90_width": 2.275167730340067
+        },
+        {
+          "nominal": 0.95,
+          "empirical": 0.9523809523809523,
+          "median_width": 1.6175209752275532,
+          "p90_width": 2.968805571492246
+        }
+      ]
+    },
+    "ood": {
+      "n": 223,
+      "mean_de": 0.6902873207200759,
+      "median_de": 0.5993370900307028,
+      "p90_de": 1.2393536040919853,
+      "within_1_de": 0.8340807174887892,
+      "within_2_de": 0.9641255605381166,
+      "r2_mean": 0.9852233189140566,
+      "coverage_2sigma": 0.4663677130044843,
+      "channels": [
+        {
+          "channel": "L*",
+          "mae": 0.6388604867135822,
+          "rmse": 0.8256796795614025,
+          "r2": 0.9731258813800884
+        },
+        {
+          "channel": "a*",
+          "mae": 0.22491191418708453,
+          "rmse": 0.28110783069048273,
+          "r2": 0.9853917660472894
+        },
+        {
+          "channel": "b*",
+          "mae": 0.25428572571846636,
+          "rmse": 0.32965659822170756,
+          "r2": 0.9971523093147922
+        }
+      ],
+      "by_family": [
+        {
+          "family": "Green / Olive",
+          "n": 138,
+          "mean_de": 0.6632995985666236,
+          "p90_de": 1.0901424885655888
+        },
+        {
+          "family": "Yellow / Gold",
+          "n": 85,
+          "mean_de": 0.7341026813927398,
+          "p90_de": 1.4295148757600338
+        }
+      ],
+      "error_distribution": [
+        {
+          "bin": "0-0.25",
+          "count": 18
+        },
+        {
+          "bin": "0.25-0.5",
+          "count": 71
+        },
+        {
+          "bin": "0.5-0.75",
+          "count": 66
+        },
+        {
+          "bin": "0.75-1.0",
+          "count": 31
+        },
+        {
+          "bin": "1.0-1.25",
+          "count": 15
+        },
+        {
+          "bin": "1.25-1.5",
+          "count": 9
+        },
+        {
+          "bin": "1.5-2.0",
+          "count": 5
+        },
+        {
+          "bin": "2.0-3.0",
+          "count": 8
+        },
+        {
+          "bin": ">3.0",
+          "count": 0
+        }
+      ],
+      "by_illuminant": {
+        "D65": {
+          "mean_de": 0.629418467793843,
+          "p90_de": 1.1732099427646403
+        },
+        "F11": {
+          "mean_de": 0.6351339023118108,
+          "p90_de": 1.2056724605249052
+        },
+        "A": {
+          "mean_de": 0.6302208489444356,
+          "p90_de": 1.1890888137385969
+        }
+      },
+      "colour_inconstancy": {
+        "mean": 5.565742668320912,
+        "p90": 6.7889202089750835
+      },
+      "calibration": {
+        "nominal": 0.9,
+        "empirical": 0.9103139013452914,
+        "median_width": 1.3566416814989095,
+        "p90_width": 2.1929012466756044,
+        "n_cal": 567
+      },
+      "p_pass_at_1": 0.810124880378991,
+      "coverage_by_family": [
+        {
+          "family": "Green / Olive",
+          "n": 138,
+          "empirical": 0.927536231884058,
+          "mean_bound": 1.4668261872107247,
+          "mean_de": 0.6632995985666236
+        },
+        {
+          "family": "Yellow / Gold",
+          "n": 85,
+          "empirical": 0.8823529411764706,
+          "mean_bound": 1.4665890861551407,
+          "mean_de": 0.7341026813927398
+        }
+      ]
+    },
+    "val": {
+      "n": 567,
+      "mean_de": 0.5952882204491176,
+      "median_de": 0.48151331526838675,
+      "p90_de": 1.130377854164877,
+      "within_1_de": 0.8677248677248677,
+      "within_2_de": 0.9805996472663139,
+      "r2_mean": 0.9987165866049547,
+      "coverage_2sigma": 0.5120517342739564,
+      "channels": [
+        {
+          "channel": "L*",
+          "mae": 0.5365294127183736,
+          "rmse": 0.7409658516685161,
+          "r2": 0.9973574395358324
+        },
+        {
+          "channel": "a*",
+          "mae": 0.3104188363042929,
+          "rmse": 0.5213932479828912,
+          "r2": 0.9993414981744695
+        },
+        {
+          "channel": "b*",
+          "mae": 0.4014622711755234,
+          "rmse": 0.6783685003956562,
+          "r2": 0.9994508221045619
+        }
+      ],
+      "by_family": [
+        {
+          "family": "Blue / Navy",
+          "n": 80,
+          "mean_de": 0.6146627334914345,
+          "p90_de": 1.1424968646309293
+        },
+        {
+          "family": "Green / Olive",
+          "n": 25,
+          "mean_de": 0.5788548864037538,
+          "p90_de": 0.9763524230602831
+        },
+        {
+          "family": "Greys / neutrals",
+          "n": 27,
+          "mean_de": 0.6751126259813169,
+          "p90_de": 1.2186797717518556
+        },
+        {
+          "family": "Orange / Brown",
+          "n": 131,
+          "mean_de": 0.5333980045468631,
+          "p90_de": 1.0368710610584175
+        },
+        {
+          "family": "Pastels (L* > 70)",
+          "n": 67,
+          "mean_de": 0.5455084576315603,
+          "p90_de": 1.0384559184907143
+        },
+        {
+          "family": "Purple / Violet",
+          "n": 51,
+          "mean_de": 0.6135458314978497,
+          "p90_de": 0.8688618457568443
+        },
+        {
+          "family": "Red / Burgundy",
+          "n": 127,
+          "mean_de": 0.6207586938419636,
+          "p90_de": 1.353295107426185
+        },
+        {
+          "family": "Yellow / Gold",
+          "n": 59,
+          "mean_de": 0.6627897029232572,
+          "p90_de": 1.1887888424683277
+        }
+      ],
+      "error_distribution": [
+        {
+          "bin": "0-0.25",
+          "count": 116
+        },
+        {
+          "bin": "0.25-0.5",
+          "count": 178
+        },
+        {
+          "bin": "0.5-0.75",
+          "count": 139
+        },
+        {
+          "bin": "0.75-1.0",
+          "count": 59
+        },
+        {
+          "bin": "1.0-1.25",
+          "count": 28
+        },
+        {
+          "bin": "1.25-1.5",
+          "count": 17
+        },
+        {
+          "bin": "1.5-2.0",
+          "count": 19
+        },
+        {
+          "bin": "2.0-3.0",
+          "count": 9
+        },
+        {
+          "bin": ">3.0",
+          "count": 2
+        }
+      ],
+      "by_illuminant": {
+        "D65": {
+          "mean_de": 0.5325985290029792,
+          "p90_de": 1.149554252826106
+        },
+        "F11": {
+          "mean_de": 0.5277036599415664,
+          "p90_de": 1.147670018529811
+        },
+        "A": {
+          "mean_de": 0.5178564068752203,
+          "p90_de": 1.11900924669924
+        }
+      },
+      "colour_inconstancy": {
+        "mean": 6.226123563509471,
+        "p90": 10.420849636621545
+      },
+      "calibration": {
+        "nominal": 0.9,
+        "empirical": 0.91005291005291,
+        "median_width": 1.3070523373479879,
+        "p90_width": 2.3782773910458683,
+        "n_cal": 567
+      },
+      "p_pass_at_1": 0.7976291568296271
+    }
+  },
+  "domain": {
+    "totalConcentration": [
+      0.0,
+      8.69
+    ],
+    "salt": [
+      20.01,
+      79.99
+    ],
+    "alkali": [
+      5.01,
+      20.0
+    ],
+    "temperature": [
+      50.0,
+      80.0
+    ],
+    "time": [
+      30.01,
+      89.98
+    ],
+    "liquorRatio": [
+      6.0,
+      20.0
+    ]
+  },
+  "calibration": {
+    "nominal": 0.9,
+    "alpha": 0.1,
+    "q_norm": 3.6356096395302453,
+    "n_cal": 567,
+    "by_family": {
+      "Blue / Navy": 4.397143871667605,
+      "Orange / Brown": 3.101589456154733,
+      "Pastels (L* > 70)": 1.749447462284491,
+      "Red / Burgundy": 4.0431379867915656
+    },
+    "source": "synthetic split, dataset v2-2026-12"
+  },
+  "dataset_version": "v2-2026-12",
+  "limitations": [
+    {
+      "title": "Synthetic process effects",
+      "body": "Yellow / Red / Blue dye spectra are calibrated on 15 real PolyU measurements (Levafix CA on cotton) and validated on 3 real equal-part mixtures (mean dE00 2.2, n = 3). The effect of salt, alkali, temperature, time and liquor ratio, and every metric on this page, come from SYNTHETIC data and are not laboratory accuracy."
+    },
+    {
+      "title": "Substrate scope",
+      "body": "One substrate only: 100% cotton with reactive dyes. Other fibres, blends or finishes are out of scope."
+    },
+    {
+      "title": "Three-dye trichromat",
+      "body": "Recipes use the Yellow / Red / Blue trichromat only. Shades outside the gamut of these three dyes (bright turquoise, fluorescent, very saturated violet) may be unreachable."
+    },
+    {
+      "title": "Process window",
+      "body": "Predictions outside the training ranges shown on this page are extrapolations and are less reliable."
+    },
+    {
+      "title": "Dark & neutral shades",
+      "body": "Greys and dark shades are very sensitive to small balance shifts. Always confirm with a lab dip."
+    },
+    {
+      "title": "Single illuminant",
+      "body": "Optimization uses D65 / 10° only. Metamerism under other illuminants is not evaluated."
+    },
+    {
+      "title": "Cost estimate",
+      "body": "Cost covers dyes, salt and alkali only (from the prices on the Dyes & Prices page). Water, energy, labour and reprocessing are not included."
+    }
+  ]
+}

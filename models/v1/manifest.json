@@ -1,0 +1,17 @@
+{
+  "dataset_version": "v2-2026-12",
+  "generated_at": "2026-12-21T11:55:12.947876+00:00",
+  "files": {
+    "data/all.csv": "1d3cbcf810192d93ced2e3a9042ae1ac47e8efcaa75478481524931f568be655",
+    "data/test.csv": "7c6fd1ed9c130f407e2e70f5d0d2aa41e3059e5b24b92e133e36f6e150bfe5cb",
+    "data/test_ood.csv": "9fb156f90d1fb1b00a0faa4758271417d6e559212d15a8fc1e0d5f58fa71dda1",
+    "data/train.csv": "ce62fba56fad3fcf9606124c7d9f4d1cbe3823a1fdf14d99312a037a40e2a701",
+    "data/val.csv": "abdf423a00b3b7146d146b04343bd3bf35e9a59d7c4fd92d05a59c9d1ba7f284"
+  },
+  "configs": {
+    "configs/costs.yaml": "4dffeaae2512e846f39ecabfd4ae663e883b9f1ae949e19920e560a5efe9cd2d",
+    "configs/dyes.yaml": "51139fa649624ed0d488273611c4f2f8381f9c9680ca4d6eab88b6e78949602a",
+    "configs/optimizer.yaml": "34a86b212effa7c11e1a9afbaf3dffb9756630e707f361171bc6319c4f64572f",
+    "configs/process_ranges.yaml": "92e9d3971c8eff36c6ffed60e42f4e91b6b2298f38dda9774cf7b71c778c17d9"
+  }
+}

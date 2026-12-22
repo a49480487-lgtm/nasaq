@@ -1,0 +1,192 @@
+{
+  "transfer": {
+    "n": 18,
+    "mean_de": 5.0604691560727995,
+    "median_de": 3.9683619376591848,
+    "max_de": 10.885027167791796,
+    "per_sample": [
+      6.13,
+      7.73,
+      10.89,
+      10.36,
+      10.09,
+      3.85,
+      2.14,
+      3.64,
+      4.09,
+      4.09,
+      4.98,
+      3.16,
+      2.68,
+      2.75,
+      3.22,
+      2.55,
+      3.7,
+      5.04
+    ]
+  },
+  "real_budget": [
+    {
+      "n_cal": 5,
+      "mean_coverage": 0.8325641025641026,
+      "p10_coverage": 0.5384615384615384,
+      "p90_coverage": 1.0,
+      "median_bound": 13.209158520864735
+    },
+    {
+      "n_cal": 6,
+      "mean_coverage": 0.8691666666666666,
+      "p10_coverage": 0.6666666666666666,
+      "p90_coverage": 1.0,
+      "median_bound": 13.908437932735627
+    },
+    {
+      "n_cal": 7,
+      "mean_coverage": 0.8833333333333333,
+      "p10_coverage": 0.6363636363636364,
+      "p90_coverage": 1.0,
+      "median_bound": 13.523136074765931
+    },
+    {
+      "n_cal": 8,
+      "mean_coverage": 0.8903333333333334,
+      "p10_coverage": 0.7,
+      "p90_coverage": 1.0,
+      "median_bound": 14.160172864292933
+    },
+    {
+      "n_cal": 9,
+      "mean_coverage": 0.917037037037037,
+      "p10_coverage": 0.7777777777777778,
+      "p90_coverage": 1.0,
+      "median_bound": 14.14363995162207
+    },
+    {
+      "n_cal": 10,
+      "mean_coverage": 0.89,
+      "p10_coverage": 0.75,
+      "p90_coverage": 1.0,
+      "median_bound": 14.23903713887045
+    },
+    {
+      "n_cal": 11,
+      "mean_coverage": 0.9223809523809524,
+      "p10_coverage": 0.7142857142857143,
+      "p90_coverage": 1.0,
+      "median_bound": 14.375678648114295
+    },
+    {
+      "n_cal": 12,
+      "mean_coverage": 0.908888888888889,
+      "p10_coverage": 0.6666666666666666,
+      "p90_coverage": 1.0,
+      "median_bound": 14.311815867616925
+    },
+    {
+      "n_cal": 13,
+      "mean_coverage": 0.9326666666666668,
+      "p10_coverage": 0.8,
+      "p90_coverage": 1.0,
+      "median_bound": 13.523136074765931
+    },
+    {
+      "n_cal": 14,
+      "mean_coverage": 0.93,
+      "p10_coverage": 0.75,
+      "p90_coverage": 1.0,
+      "median_bound": 14.45776834656979
+    },
+    {
+      "n_cal": 15,
+      "mean_coverage": 0.922222222222222,
+      "p10_coverage": 0.6666666666666666,
+      "p90_coverage": 1.0,
+      "median_bound": 14.95493820297497
+    },
+    {
+      "n_cal": 16,
+      "mean_coverage": 0.9411764705882353,
+      "p10_coverage": 0.5,
+      "p90_coverage": 1.0,
+      "median_bound": 14.775465110397036
+    },
+    {
+      "n_cal": 17,
+      "mean_coverage": 0.9444444444444444,
+      "p10_coverage": 1.0,
+      "p90_coverage": 1.0,
+      "median_bound": 14.23903713887045
+    }
+  ],
+  "simulated_budget": {
+    "baseline_mean_de": 0.5915219943203561,
+    "with_bias_mean_de": 3.8027593435503384,
+    "bias_mean": 5.032994315727446,
+    "curve": [
+      {
+        "n_cal": 5,
+        "mean_coverage": 0.8277046263345196,
+        "p10_coverage": 0.6345195729537367,
+        "p90_coverage": 0.9770462633451957,
+        "median_bound": 8.053297229394522
+      },
+      {
+        "n_cal": 10,
+        "mean_coverage": 0.8975044883303411,
+        "p10_coverage": 0.7716337522441652,
+        "p90_coverage": 0.9874326750448833,
+        "median_bound": 10.336055977836281
+      },
+      {
+        "n_cal": 20,
+        "mean_coverage": 0.9043053016453382,
+        "p10_coverage": 0.8224862888482634,
+        "p90_coverage": 0.9762340036563071,
+        "median_bound": 9.952110303038943
+      },
+      {
+        "n_cal": 30,
+        "mean_coverage": 0.8990130353817506,
+        "p10_coverage": 0.8301675977653632,
+        "p90_coverage": 0.962756052141527,
+        "median_bound": 9.67482764442637
+      },
+      {
+        "n_cal": 50,
+        "mean_coverage": 0.8995938104448743,
+        "p10_coverage": 0.8411992263056093,
+        "p90_coverage": 0.944294003868472,
+        "median_bound": 9.596107128659382
+      },
+      {
+        "n_cal": 100,
+        "mean_coverage": 0.9029550321199145,
+        "p10_coverage": 0.8629550321199143,
+        "p90_coverage": 0.9423982869379015,
+        "median_bound": 9.615567829496745
+      },
+      {
+        "n_cal": 200,
+        "mean_coverage": 0.9012125340599454,
+        "p10_coverage": 0.8664850136239782,
+        "p90_coverage": 0.9373297002724795,
+        "median_bound": 9.531296244559002
+      },
+      {
+        "n_cal": 400,
+        "mean_coverage": 0.8999101796407186,
+        "p10_coverage": 0.8622754491017964,
+        "p90_coverage": 0.9341317365269461,
+        "median_bound": 9.432208024064934
+      }
+    ]
+  },
+  "min_calibration_points": {
+    "80": 4,
+    "90": 9,
+    "95": 19,
+    "99": 99
+  },
+  "calibrator_source": "synthetic split, dataset v2-2026-12",
+  "note": "Real points: 15 single-dye and 3 equal-part mixtures measured at 70 C, 5 g/L Na2CO3, 1:10. The mixture rows have no process columns in the source file; they are filled with the single-dye process values and flagged here."
+}

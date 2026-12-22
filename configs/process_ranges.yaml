@@ -1,0 +1,22 @@
+# Process window for reactive exhaust dyeing of cotton (Levafix CA trichromat).
+#
+# v2 (2026-12): the previous window (salt 20-80, alkali 5-25, 40-80 C, 20-90 min, 1:8-1:15)
+# was inherited from the v1 simulator, which was monotone in every process variable. Real
+# reactive dyeing has an interior optimum in alkali, temperature and time: above roughly
+# 12-15 g/L Na2CO3 the dye hydrolyses faster than it fixes, and above ~70 C substantivity
+# falls. The bounds and the `monotonic` notes below encode that, and simulator v2 uses the
+# same chemistry, so an optimiser cannot win by pushing a variable to its bound.
+#
+# Sources for the window: reactive dye supplier guidance for hot-dyeing bifunctional
+# (MCT/VS) reactive dyes on cotton (salt 40-80 g/L, Na2CO3 5-20 g/L, 60-80 C, 45-90 min,
+# liquor ratio 1:6-1:20) and standard dyeing-technology texts. Treat the optimum values as
+# hypotheses to confirm with a lab dip, not as measured optima for this dye set.
+process:
+  salt_gL:      {min: 20, max: 80, default: 50, optimum: 55, monotonic: "increasing, saturating above ~55 g/L"}
+  alkali_gL:    {min: 5,  max: 20, default: 10, optimum: 10, monotonic: "interior optimum ~10 g/L; hydrolysis above ~14"}
+  temp_C:       {min: 50, max: 80, default: 60, optimum: 63, monotonic: "interior optimum 60-65 C; substantivity falls above 70"}
+  time_min:     {min: 30, max: 90, default: 60, optimum: 65, monotonic: "interior optimum 60-75 min; hydrolysis with time"}
+  liquor_ratio: {min: 6,  max: 20, default: 10, optimum: 9,  monotonic: "lower liquor ratio raises exhaustion; levelness risk below 1:6"}
+
+# The simulator applies the same shape, so a chance-constrained optimiser lands near these
+# values instead of at a bound. `monotonic` is shown in the interface next to each slider.

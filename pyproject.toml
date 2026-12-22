@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "textile-color"
+version = "0.1.0"
+description = "Textile color formulation: forward model, inverse search, cost optimisation"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy", "pandas", "scipy", "colour-science", "scikit-learn",
+  "xgboost", "joblib", "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "matplotlib", "jupyter", "ruff"]
+api = ["fastapi", "uvicorn[standard]", "pydantic", "pyjwt", "httpx"]
+ui  = ["streamlit", "plotly", "httpx"]
+opt = ["pymoo", "optuna"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

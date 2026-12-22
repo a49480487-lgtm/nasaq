@@ -1,0 +1,8 @@
+.venv
+venv
+frontend
+__pycache__
+*.db
+models
+tests
+.git

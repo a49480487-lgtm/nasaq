@@ -1,0 +1,91 @@
+{
+  "generated_at": "2026-12-21T11:55:12.914337+00:00",
+  "dataset_version": "v2-2026-12",
+  "python": "3.10.12",
+  "data_hashes": {
+    "all.csv": "1d3cbcf810192d93ced2e3a9042ae1ac47e8efcaa75478481524931f568be655",
+    "test.csv": "7c6fd1ed9c130f407e2e70f5d0d2aa41e3059e5b24b92e133e36f6e150bfe5cb",
+    "test_ood.csv": "9fb156f90d1fb1b00a0faa4758271417d6e559212d15a8fc1e0d5f58fa71dda1",
+    "train.csv": "ce62fba56fad3fcf9606124c7d9f4d1cbe3823a1fdf14d99312a037a40e2a701",
+    "val.csv": "abdf423a00b3b7146d146b04343bd3bf35e9a59d7c4fd92d05a59c9d1ba7f284"
+  },
+  "claims": [
+    {
+      "key": "test_mean_de00",
+      "value": 0.592,
+      "unit": "dE00",
+      "source": "scripts/train_hybrid.py",
+      "note": "n=567, synthetic test split"
+    },
+    {
+      "key": "test_median_de00",
+      "value": 0.471,
+      "unit": "dE00",
+      "source": "scripts/train_hybrid.py",
+      "note": ""
+    },
+    {
+      "key": "test_p90_de00",
+      "value": 1.085,
+      "unit": "dE00",
+      "source": "scripts/train_hybrid.py",
+      "note": ""
+    },
+    {
+      "key": "test_within_1_de",
+      "value": 0.88,
+      "unit": "fraction",
+      "source": "scripts/train_hybrid.py",
+      "note": ""
+    },
+    {
+      "key": "ood_mean_de00",
+      "value": 0.69,
+      "unit": "dE00",
+      "source": "scripts/train_hybrid.py",
+      "note": "n=223, structural extrapolation split"
+    },
+    {
+      "key": "physics_only_test_mean_de00",
+      "value": 5.723,
+      "unit": "dE00",
+      "source": "scripts/train_hybrid.py",
+      "note": "Kubelka-Munk at 100% fixation, no process model"
+    },
+    {
+      "key": "coverage_2sigma",
+      "value": 0.497,
+      "unit": "fraction",
+      "source": "scripts/train_hybrid.py",
+      "note": "what the v1 ensemble spread actually delivered"
+    },
+    {
+      "key": "conformal_coverage",
+      "value": 0.922,
+      "unit": "fraction",
+      "source": "scripts/train_hybrid.py",
+      "note": "nominal 90%, calibration n=567"
+    },
+    {
+      "key": "conformal_bound_90",
+      "value": 1.304,
+      "unit": "dE00",
+      "source": "scripts/train_hybrid.py",
+      "note": "median upper bound at 90%"
+    },
+    {
+      "key": "polyu_real_mixtures_mean_de00",
+      "value": 2.21,
+      "unit": "dE00",
+      "source": "scripts/calibrate_polyu.py",
+      "note": "n=3 equal-part real mixtures, the only real colour validation"
+    },
+    {
+      "key": "polyu_loo_single_dye_mean_de00",
+      "value": 2.2,
+      "unit": "dE00",
+      "source": "scripts/calibrate_polyu.py",
+      "note": "leave-one-out on the 15 real single-dye points"
+    }
+  ]
+}

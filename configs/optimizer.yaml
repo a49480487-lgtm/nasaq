@@ -1,0 +1,9 @@
+differential_evolution:
+  popsize: 20
+  maxiter: 80
+  tol: 1.0e-4
+  seed: 42
+# weights trading cost against colour error; one DE run per weight -> Pareto-like set
+cost_weights: [0.0, 0.5, 1.0, 2.0, 4.0, 8.0]
+default_max_delta_e: 1.5
+recipe_decimals: 2        # round concentrations to 0.01 % (practical recipes)

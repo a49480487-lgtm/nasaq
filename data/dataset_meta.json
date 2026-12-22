@@ -1,0 +1,14 @@
+{
+  "dataset_version": "v2-2026-12",
+  "generated_at": "2026-12-21T11:50:58.999533+00:00",
+  "n": 4000,
+  "seed": 42,
+  "fixation_reference": 0.5829,
+  "splits": {
+    "train": 2643,
+    "val": 567,
+    "test": 567,
+    "test_ood": 223
+  },
+  "note": "Synthetic process effects from a documented simulator; dye spectra calibrated on real PolyU data."
+}

@@ -1,0 +1,7 @@
+# Cost inputs for the per-kilogram model (USD). Replace with your own quotes.
+# Dye prices come from configs/dyes.yaml unless overridden here.
+salt_price: 0.12        # USD per kg NaCl
+alkali_price: 0.35      # USD per kg Na2CO3
+water_price: 0.0015     # USD per litre (1.50 USD per m3)
+energy_price: 0.12      # USD per kWh
+machine_price: 0.02     # USD per kg fabric per hour of machine time

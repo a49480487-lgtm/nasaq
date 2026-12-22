@@ -1,0 +1,23 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in a .env file (see .env.example)}
+      CORS_ORIGINS: http://localhost:3000
+    volumes:
+      - app-data:/app/storage
+    ports:
+      - "8000:8000"
+  web:
+    build: ./frontend
+    environment:
+      FASTAPI_URL: http://api:8000
+      COOKIE_SECURE: "false"   # plain http on localhost; set to true behind HTTPS
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+volumes:
+  app-data:
