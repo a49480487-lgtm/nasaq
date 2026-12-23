@@ -39,6 +39,8 @@ number has a `Real` or `Synthetic` badge next to it.
 
 The interface says the same thing on every page, and the thickness result is marked experimental.
 
+**Live demo:** https://nasaq.prod.page — opens with a demo account, no setup and no sign-up.
+
 ## Quick start
 
 Windows: unzip, open the folder, run `start.bat`. macOS / Linux: `bash start.sh`. The script creates the
