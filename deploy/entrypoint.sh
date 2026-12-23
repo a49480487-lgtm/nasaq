@@ -25,6 +25,6 @@ fi
 echo "[nasaq] seeding the demo account"
 python scripts/seed_demo.py || echo "[nasaq] demo seed failed (continuing)"
 
-echo "[nasaq] starting the web app on 0.0.0.0:${PORT:-7860}"
+echo "[nasaq] starting the web app on 0.0.0.0:${WEB_PORT:-7860}"
 cd /app/frontend || exit 1
-exec ./node_modules/.bin/next start -H 0.0.0.0 -p "${PORT:-7860}"
+exec ./node_modules/.bin/next start -H 0.0.0.0 -p "${WEB_PORT:-7860}"

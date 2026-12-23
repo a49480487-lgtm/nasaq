@@ -10,7 +10,7 @@ ENV PYTHONUNBUFFERED=1 \
     DEMO_AUTOLOGIN=1 \
     OMP_NUM_THREADS=1 \
     MALLOC_ARENA_MAX=2 \
-    PORT=7860
+    WEB_PORT=7860
 
 # Node 22 (same Debian base) so the Next.js frontend can be built and served in this image.
 COPY --from=node:22-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
