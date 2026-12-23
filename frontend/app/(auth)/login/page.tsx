@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Sign in' }
 export default function Page() {
   return (
     <Suspense>
-      <AuthForm mode="login" />
+      <AuthForm mode="login" demo={process.env.DEMO_AUTOLOGIN === '1'} />
     </Suspense>
   )
 }

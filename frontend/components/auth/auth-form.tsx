@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
-export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
+export function AuthForm({ mode, demo = false }: { mode: 'login' | 'register'; demo?: boolean }) {
   const router = useRouter()
   const next = useSearchParams().get('next')
   const [error, setError] = useState<string | null>(null)
@@ -79,6 +79,14 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
             {isLogin ? 'Sign in' : 'Create account'}
           </Button>
+          {demo && isLogin && (
+            <a
+              href="/api/auth/demo"
+              className="text-center text-sm font-medium text-foreground underline underline-offset-4"
+            >
+              Open the demo account
+            </a>
+          )}
           <p className="text-center text-sm text-muted-foreground">
             {isLogin ? 'New here? ' : 'Already have an account? '}
             <Link href={isLogin ? '/register' : '/login'} className="font-medium text-foreground underline underline-offset-4">

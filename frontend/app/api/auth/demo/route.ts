@@ -1,11 +1,11 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, type NextRequest } from 'next/server'
 import { FASTAPI_URL, TOKEN_COOKIE, TOKEN_MAX_AGE } from '@/lib/backend'
 
 /**
  * Demo sign-in: opens the seeded demo account so a reviewer can look around without
  * registering. Disabled unless DEMO_AUTOLOGIN=1, and only ever signs in the demo user.
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
   if (process.env.DEMO_AUTOLOGIN !== '1') {
     return NextResponse.json({ detail: 'Demo sign-in is disabled.' }, { status: 404 })
   }
@@ -21,7 +21,9 @@ export async function GET() {
     if (!res.ok) {
       return NextResponse.json({ detail: 'Demo account missing. Run: python scripts/seed_demo.py' }, { status: res.status })
     }
-    const out = NextResponse.redirect(new URL('/model', process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'))
+    const proto = request.headers.get('x-forwarded-proto') ?? request.nextUrl.protocol.replace(':', '')
+    const host = request.headers.get('host') ?? request.nextUrl.host
+    const out = NextResponse.redirect(new URL('/model', `${proto}://${host}`))
     out.cookies.set(TOKEN_COOKIE, json.access_token, {
       httpOnly: true,
       sameSite: 'lax',
