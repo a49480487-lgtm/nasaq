@@ -4,7 +4,6 @@ FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     FASTAPI_URL=http://127.0.0.1:8000 \
     DB_PATH=/app/storage/app.db \
@@ -31,9 +30,10 @@ COPY pyproject.toml ./
 COPY src ./src
 RUN pip install --no-cache-dir -e ".[api]"
 
-# Frontend: install + build
+# Frontend: install (dev deps included: Tailwind/PostCSS/TypeScript are needed to build) + build
 COPY frontend ./frontend
-RUN cd frontend && npm install --no-audit --no-fund && npm run build
+RUN cd frontend && npm install --no-audit --no-fund --include=dev && npm run build
+ENV NODE_ENV=production
 
 # App code and trained models
 COPY api ./api
