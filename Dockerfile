@@ -28,7 +28,7 @@ WORKDIR /app
 # Python deps first (slowest layer, cached)
 COPY pyproject.toml ./
 COPY src ./src
-RUN pip install --no-cache-dir -e ".[api]"
+RUN pip install --no-cache-dir -e ".[api]" reportlab
 
 # Frontend: install (dev deps included: Tailwind/PostCSS/TypeScript are needed to build) + build
 COPY frontend ./frontend
