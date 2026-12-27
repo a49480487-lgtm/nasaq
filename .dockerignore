@@ -1,8 +1,12 @@
+# The root Dockerfile builds both services, so it needs frontend/ and models/.
 .venv
 venv
-frontend
 __pycache__
-*.db
-models
-tests
+*.egg-info
+.pytest_cache
 .git
+logs
+*.db
+tests
+frontend/node_modules
+frontend/.next
