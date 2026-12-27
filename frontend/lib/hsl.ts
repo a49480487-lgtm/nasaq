@@ -1,4 +1,3 @@
-/** HSL helpers for the colour picker. h: 0-360, s and l: 0-100. */
 export type HSL = { h: number; s: number; l: number }
 
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
@@ -14,7 +13,6 @@ export function hslToHex({ h, s, l }: HSL): string {
   return `#${to(f(0))}${to(f(8))}${to(f(4))}`.toUpperCase()
 }
 
-/** `keepHue` is used for greys (s = 0), where the hue is undefined and would otherwise jump to 0. */
 export function hexToHsl(hex: string, keepHue = 0): HSL {
   const h6 = hex.replace('#', '')
   const r = parseInt(h6.slice(0, 2), 16) / 255

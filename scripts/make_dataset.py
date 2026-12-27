@@ -1,5 +1,3 @@
-"""Generate the synthetic dataset and write data/{train,val,test,test_ood,all}.csv.
-Run:  python scripts/make_dataset.py --n 4000"""
 import argparse, hashlib, json, sys
 from datetime import datetime, timezone
 from pathlib import Path

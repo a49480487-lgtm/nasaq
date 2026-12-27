@@ -1,4 +1,3 @@
-"""Unit tests for the 10-color cotton catalog, 1/2/3-dye prediction, and technical process recommendations."""
 from textile_color.core.cotton_catalog import (
     BASE_COLORS_SPEC,
     COTTON_FABRICS,
@@ -17,7 +16,6 @@ def test_palette_has_10_base_colors_and_ascending_depth_shades():
     assert len(BASE_COLORS_SPEC) == 10
     for color in palette:
         assert len(color["shades"]) == len(SHADE_LEVELS) == 6
-        # Very Light should have higher L* than Deep
         assert color["shades"][0]["lab"]["L"] > color["shades"][-1]["lab"]["L"]
         for shade in color["shades"]:
             assert shade["hex"].startswith("#") and len(shade["hex"]) == 7
@@ -41,7 +39,6 @@ def test_predict_cotton_recipe_supports_1_2_and_3_dyes():
     model = PhysicsOnlyModel()
     palette = build_cotton_palette(model)
 
-    # Pure Yellow shade should be matched closely with 1 dye when target_lab is passed
     yellow_med = palette[0]["shades"][3]
     res_1 = predict_cotton_recipe(
         target_hex=None,
@@ -57,7 +54,6 @@ def test_predict_cotton_recipe_supports_1_2_and_3_dyes():
     assert len(res_1["dyes"]) == 1
     assert res_1["dyes"][0]["quantity_g"] > 0
 
-    # Brown medium shade (3 dyes)
     brown_med = next(c for c in palette if c["id"] == "brown")["shades"][3]
     res_3 = predict_cotton_recipe(
         target_hex=brown_med["hex"],

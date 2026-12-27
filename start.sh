@@ -1,12 +1,9 @@
 #!/usr/bin/env bash
-# Nasaq - one-click start for macOS and Linux.
-# Run:  bash start.sh      (safe to run more than once)
 set -uo pipefail
 
 cd "$(dirname "$0")" || exit 1
 HERE="$PWD"
 
-# ---- locate the application folder: the one that contains pyproject.toml ----
 ROOT=""
 if [ -f "$HERE/build/pyproject.toml" ]; then ROOT="$HERE/build"
 elif [ -f "$HERE/pyproject.toml" ]; then ROOT="$HERE"
@@ -34,7 +31,6 @@ fail() {
 
 say "Nasaq: preparing the app in $ROOT"
 
-# ---- Python ----
 if command -v python3 >/dev/null 2>&1; then PY=python3
 elif command -v python >/dev/null 2>&1; then PY=python
 else fail "Python is not installed. Install Python 3.10 or newer from https://www.python.org/downloads/ and run this again."; fi
@@ -64,7 +60,6 @@ if ! "$PYBIN" -c "import textile_color" >/dev/null 2>&1; then
   fi
 fi
 
-# ---- Node ----
 if command -v pnpm >/dev/null 2>&1; then PKG=pnpm
 elif command -v npm >/dev/null 2>&1; then PKG=npm
 else fail "Node.js is not installed. Install the LTS version from https://nodejs.org/ and run this again."; fi
@@ -85,7 +80,6 @@ if [ ! -f .next/BUILD_ID ]; then
   else npm run build || fail "The interface build failed. Run this again; if it keeps failing, delete the folder frontend/.next and retry."; fi
 fi
 
-# ---- already running? ----
 if curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$PORT_WEB/" 2>/dev/null; then
   say "Nasaq is already running. Opening it in your browser."
   (command -v xdg-open >/dev/null 2>&1 && xdg-open "http://localhost:$PORT_WEB" >/dev/null 2>&1) \
@@ -93,7 +87,6 @@ if curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$PORT_WEB/" 2>/dev/null; 
   exit 0
 fi
 
-# ---- backend ----
 say "Starting the calculation service"
 cd "$ROOT" || fail "Could not enter $ROOT"
 DEMO_AUTOLOGIN=1 "$PYBIN" -m uvicorn api.main:app --host 127.0.0.1 --port "$PORT_API" >"$LOGS/backend.log" 2>&1 &
@@ -109,7 +102,6 @@ if ! curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$PORT_API/api/health"; 
 fi
 say "Calculation service is ready"
 
-# ---- interface ----
 say "Starting the app"
 cd "$ROOT/frontend" || fail "Could not enter the frontend folder"
 DEMO_AUTOLOGIN=1 NEXT_PUBLIC_BASE_URL="http://localhost:$PORT_WEB" "$PKG" start >"$LOGS/frontend.log" 2>&1 &

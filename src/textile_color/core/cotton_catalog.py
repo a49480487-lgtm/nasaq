@@ -1,9 +1,3 @@
-"""Cotton Reactive Dyeing AI Engine:
-- 10 canonical base cotton colors x 6 shades (Very Light -> Deep)
-- 1-dye, 2-dye, and 3-dye Reactive Dye recipe prediction
-- Technical dyeing process recommendation (water, liquor ratio, salt, alkali, temp, time, pH)
-  conditioned on cotton fabric type, GSM, fabric weight, and shade depth.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -16,7 +10,6 @@ from ..models.base import ForwardModel
 
 MAX_PCT_PER_DYE = 3.0
 
-# Cotton fabric profiles with typical GSM ranges and liquor-ratio adjustments
 COTTON_FABRICS: list[dict] = [
     {
         "id": "cotton_single_jersey",
@@ -80,7 +73,6 @@ COTTON_FABRICS: list[dict] = [
     },
 ]
 
-# Commercial metadata for the 3 primary reactive dyes calibrated in the forward model
 PRIMARY_REACTIVE_DYES: dict[str, dict] = {
     "yellow": {
         "slot": "yellow",
@@ -114,8 +106,6 @@ PRIMARY_REACTIVE_DYES: dict[str, dict] = {
     },
 }
 
-# 10 Base Cotton Colors with physically calibrated (yellow, red, blue) unit-direction ratios
-# Covering 1-dye (Yellow, Red, Blue), 2-dye (Orange, Green, Purple), and 3-dye (Olive, Brown, Navy, Charcoal)
 BASE_COLORS_SPEC: list[dict] = [
     {"id": "yellow",   "name": "Yellow",   "name_ar": "أصفر",      "ratios": (1.00, 0.00, 0.00), "dye_count": 1},
     {"id": "red",      "name": "Red",      "name_ar": "أحمر",      "ratios": (0.00, 1.00, 0.00), "dye_count": 1},
@@ -129,7 +119,6 @@ BASE_COLORS_SPEC: list[dict] = [
     {"id": "charcoal", "name": "Charcoal", "name_ar": "رمادي / فحمي", "ratios": (0.31, 0.31, 0.38), "dye_count": 3},
 ]
 
-# 6 shade levels per color from Very Light (pastel) to Deep (dark)
 SHADE_LEVELS: list[dict] = [
     {"id": "very_light", "name": "Very Light", "name_ar": "فاتح جداً",  "depth": "Light",  "scale": 0.12},
     {"id": "light",      "name": "Light",      "name_ar": "فاتح",       "depth": "Light",  "scale": 0.32},
@@ -153,13 +142,6 @@ def recommend_process_conditions(
     gsm: float = 180.0,
     fabric_weight_kg: float = 100.0,
 ) -> dict:
-    """Starting process for a shade depth, inside the physical window of the model.
-
-    These are starting points, not optima: the chance-constrained search is what moves a
-    recipe to its best process. Values sit inside the window in configs/process_ranges.yaml
-    (salt 20-80 g/L, Na2CO3 5-20 g/L, 50-80 C, 30-90 min, 1:6-1:20), so a dyer is never
-    handed a setting outside what the model was built for.
-    """
     from ..utils.config import load_config
     cfg = load_config("process_ranges")["process"]
 
@@ -215,13 +197,11 @@ def recommend_process_conditions(
 
 
 def build_cotton_palette(model: ForwardModel) -> list[dict]:
-    """Generate the 10 base cotton colors x 6 shades evaluated directly through the forward model."""
     palette = []
     for spec in BASE_COLORS_SPEC:
         ry, rr, rb = spec["ratios"]
         shades = []
         for lvl in SHADE_LEVELS:
-            # Cap each dye at MAX_PCT_PER_DYE (3.0% owf)
             c_y = round(min(MAX_PCT_PER_DYE, ry * lvl["scale"]), 3)
             c_r = round(min(MAX_PCT_PER_DYE, rr * lvl["scale"]), 3)
             c_b = round(min(MAX_PCT_PER_DYE, rb * lvl["scale"]), 3)
@@ -248,7 +228,7 @@ def build_cotton_palette(model: ForwardModel) -> list[dict]:
             "name": spec["name"],
             "name_ar": spec["name_ar"],
             "dye_count": spec["dye_count"],
-            "swatch_hex": shades[3]["hex"],  # medium shade as representative swatch
+            "swatch_hex": shades[3]["hex"],
             "shades": shades,
         })
     return palette
@@ -261,12 +241,10 @@ def _optimize_subset(
     active_indices: tuple[int, ...],
     seed: int = 42,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
-    """Find best dye concentrations using only the specified subset of dyes (1, 2, or 3 dyes)."""
     target = target_lab.reshape(1, 3)
     k = len(active_indices)
 
     def expand(u: np.ndarray) -> np.ndarray:
-        # u: (n, k) in [0, 1] -> conc: (n, 3) with quadratic scaling for finer light-shade resolution
         conc = np.zeros((len(u), 3), dtype=float)
         for j, idx in enumerate(active_indices):
             conc[:, idx] = MAX_PCT_PER_DYE * (u[:, j] ** 2)
@@ -308,14 +286,6 @@ def predict_cotton_recipe(
     prices: dict | None = None,
     seed: int = 42,
 ) -> dict:
-    """End-to-end Cotton Dyeing Recipe Prediction:
-    1. Evaluates 1-dye, 2-dye, and 3-dye Reactive Dye combinations (up to max_dyes).
-    2. Selects the simplest combination meeting tolerance_de, or the best overall match.
-    3. Refines technical dyeing process conditions (salt, alkali, water, LR, temp, time, pH)
-       according to the predicted total dye depth, cotton fabric type, and GSM.
-    4. Returns exact dye weights (g & kg), relative shares (%), CIELAB, HEX, RGB, ΔE2000,
-       and cost breakdown.
-    """
     if target_hex:
         t_lab = hex_to_lab(target_hex)
         t_hex = target_hex.upper()
@@ -328,7 +298,6 @@ def predict_cotton_recipe(
     t_rgb = hex_to_rgb(t_hex)
     max_dyes = int(np.clip(max_dyes, 1, 3))
 
-    # Initial process estimate based on target lightness L*
     est_total_pct = float(np.clip((92.0 - t_lab[0]) / 22.0, 0.15, 4.5))
     init_proc = recommend_process_conditions(est_total_pct, fabric_type, gsm, fabric_weight_kg)
     proc_vec = np.array(
@@ -336,7 +305,6 @@ def predict_cotton_recipe(
         float,
     )
 
-    # Search 1-dye, 2-dye, and 3-dye combinations
     best_by_count: dict[int, dict] = {}
     chosen = None
 
@@ -352,13 +320,9 @@ def predict_cotton_recipe(
             if chosen is None and best_k["deltaE"] <= tolerance_de:
                 chosen = best_k
 
-    # If no simpler subset met tolerance, pick the lowest-ΔE solution overall
     if chosen is None:
         chosen = min(best_by_count.values(), key=lambda x: x["deltaE"])
 
-    # Recipe and process depend on each other (depth sets the process, the process sets the
-    # colour), so iterate to a fixed point instead of optimising the recipe at one process
-    # and reporting it at another. Three rounds is enough to settle.
     conc = chosen["conc"]
     subset = chosen["subset"]
     final_proc = recommend_process_conditions(float(conc.sum()), fabric_type, gsm, fabric_weight_kg)
@@ -393,7 +357,6 @@ def predict_cotton_recipe(
     pred_hex = lab_to_hex(pred_lab)
     pred_rgb = lab_to_rgb(pred_lab)
 
-    # Build detailed dye component list (only active dyes > 0.005% owf)
     price_map = prices or {
         "yellow": PRIMARY_REACTIVE_DYES["yellow"]["default_price_usd_kg"],
         "red": PRIMARY_REACTIVE_DYES["red"]["default_price_usd_kg"],
@@ -439,7 +402,6 @@ def predict_cotton_recipe(
     )
     total_cost_per_kg = dye_cost_per_kg + chem_cost_per_kg
 
-    # Summary of 1-dye / 2-dye / 3-dye alternatives for transparency
     alternatives = []
     for k, item in sorted(best_by_count.items()):
         alternatives.append({

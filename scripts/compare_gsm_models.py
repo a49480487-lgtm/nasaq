@@ -1,6 +1,3 @@
-"""Fair comparison of GSM models on the REAL knitting data (reproduces docs/gsm_model_comparison.md).
-Run:  python scripts/compare_gsm_models.py /path/to/Raw_Data_cleaned.xlsx      (about 5 minutes on one CPU core)
-Protocols: P1 random row split | P2 official Training->Testing files | P3 unseen input combinations (GroupKFold)."""
 import sys, time, warnings; warnings.filterwarnings("ignore")
 sys.path.insert(0, 'src')
 import numpy as np, pandas as pd
@@ -15,7 +12,7 @@ from xgboost import XGBRegressor
 from textile_color.fabric.model import engineer, GSM_MONOTONE
 
 d = pd.read_excel(sys.argv[1]); d.columns = [c.strip() for c in d.columns]
-d = d.drop_duplicates().reset_index(drop=True)                      # exactly as in the notebook
+d = d.drop_duplicates().reset_index(drop=True)
 d = d.rename(columns={"St.Len": "stitch_length_mm10", "Yarn Count (Ne)": "yarn_count_ne", "D (inches)": "machine_diameter_in", "F. Dia (inches)": "fabric_diameter_in", "GSM (Numerical)": "gsm"})
 d["Comments"] = d["Comments"].fillna("none")
 d["yarn_proc"] = d["Yarn Count"].str.split("-").str[3:].str.join("-")
@@ -30,7 +27,7 @@ def xgb(mono, extra=False):
     def make(): 
         return XGBRegressor(n_estimators=350, max_depth=6, learning_rate=0.05, subsample=0.8, colsample_bytree=0.9, n_jobs=1, random_state=0)
     return make
-def feats_mine(df): return engineer(df.rename(columns={}))            # 4 numeric + tightness + diameter ratio
+def feats_mine(df): return engineer(df.rename(columns={}))
 def fit_predict(name, tr, te):
     ytr = tr.gsm.values
     if name == "LinearRegression (their pipeline: all features, no Color)":
@@ -69,12 +66,10 @@ for k, (a, b) in enumerate(GroupKFold(5).split(d, y, grp)):
         p = fit_predict(n, tr, te); res[n]["mae"].append(mean_absolute_error(te.gsm, p)); res[n]["r2"].append(r2_score(te.gsm, p))
 print("\nP3  UNSEEN input combinations (GroupKFold 5, whole combinations held out)")
 for n in NAMES: print(f"   {n:58s} MAE {np.mean(res[n]['mae']):5.2f} (+-{np.std(res[n]['mae']):.2f})  R2 {np.mean(res[n]['r2']):.3f}")
-# P2: the official Training -> Testing files (only the 4 numeric inputs exist in the Testing file)
 trf, tef = pd.read_csv('data/fabric/train.csv'), pd.read_csv('data/fabric/test.csv')
 print(f"\nP2  official Training -> Testing files  ({len(trf)} -> {len(tef)} rows; test has NO extra columns, narrower range)")
 for n in ["LinearRegression (4 numeric only)", "RandomForest 150 (their model class, 4 numeric)", "XGBoost monotone (MINE, 4 inputs)", "XGBoost free (4 inputs)"]:
     p = fit_predict(n, trf, tef); print(f"   {n:58s} MAE {mean_absolute_error(tef.gsm, p):5.2f}  R2 {r2_score(tef.gsm, p):.3f}")
-# sparse-region behaviour: does the model respect physics outside the dense range?
 probe = pd.DataFrame([{"stitch_length_mm10": s, "yarn_count_ne": 30, "machine_diameter_in": 34, "fabric_diameter_in": 72} for s in (26, 28.5, 30, 32, 36)])
 print("\nPhysics probe (SL 26, 28.5, 30, 32, 36 -> GSM; should fall as the stitch gets longer):")
 for n in ["RandomForest 150 (their model class, 4 numeric)", "XGBoost free (4 inputs)", "XGBoost monotone (MINE, 4 inputs)"]:

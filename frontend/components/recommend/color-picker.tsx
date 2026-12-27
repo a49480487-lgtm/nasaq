@@ -15,7 +15,6 @@ const CUSTOMER_STANDARDS = [
   { name: 'Dusty Rose', hex: '#C9989A' },
   { name: 'Khaki', hex: '#A8956B' },
 ]
-// 12 hue families x 3 depths (dark / mid / light) + neutrals: a ready-made shade chart
 const FAMILY = Array.from({ length: 12 }, (_, i) => i * 30).flatMap((h) =>
   [30, 50, 72].map((l) => ({ name: `Hue ${h}° · L ${l}`, hex: hslToHex({ h, s: 55, l }) })),
 )
@@ -31,7 +30,6 @@ function useUserColors() {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
       if (Array.isArray(raw)) setColors(raw.filter((c) => typeof c === 'string' && /^#[0-9A-F]{6}$/i.test(c)))
     } catch {
-      /* storage unavailable: presets just won't persist */
     }
   }, [])
   const save = (next: string[]) => {
@@ -39,7 +37,6 @@ function useUserColors() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
     } catch {
-      /* ignore */
     }
   }
   return {
@@ -99,7 +96,6 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (hex
   const area = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
 
-  // keep the internal HSL in sync when the colour is changed from outside (hex box, preset, "use closest")
   useEffect(() => {
     setHsl((prev) => (hslToHex(prev) === value.toUpperCase() ? prev : hexToHsl(value, prev.h)))
   }, [value])
@@ -140,7 +136,6 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (hex
 
   return (
     <div className="flex flex-col gap-4">
-      {/* 2-D palette: hue (left to right) x saturation (top to bottom) at the chosen lightness */}
       <div
         ref={area}
         role="group"
@@ -170,7 +165,6 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (hex
         Hue {Math.round(hsl.h)} degrees, saturation {Math.round(hsl.s)} percent, lightness {Math.round(hsl.l)} percent
       </p>
 
-      {/* lightness slider */}
       <div>
         <div className="mb-1.5 flex items-center justify-between text-xs">
           <label htmlFor="picker-lightness" className="font-medium text-muted-foreground">
@@ -193,7 +187,6 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (hex
         />
       </div>
 
-      {/* shades of the current colour, dark to light */}
       <div>
         <p className="mb-1.5 text-xs font-medium text-muted-foreground">Shades of this color</p>
         <div className="grid grid-cols-9 gap-1">

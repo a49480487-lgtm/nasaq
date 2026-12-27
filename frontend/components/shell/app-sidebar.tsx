@@ -1,9 +1,10 @@
 'use client'
 
+import { Brand } from '@/components/brand'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LifeBuoy } from 'lucide-react'
-import { NAV_ITEMS } from './nav-items'
+import { NAV_GROUPS, NAV_ITEMS } from './nav-items'
 import { useLang } from '@/components/lang-provider'
 import { useStore } from '@/components/store-provider'
 import { cn } from '@/lib/utils'
@@ -26,15 +27,16 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
           </svg>
         </span>
         <div className="leading-tight">
-          <p className="text-[13px] font-semibold tracking-[-0.01em]">Textile Color</p>
-          <p className="text-[10px] font-medium tracking-[0.16em] text-muted-foreground uppercase">Intelligence</p>
+          <Brand className="text-[30px]" />
         </div>
       </div>
 
       <nav className="flex-1 px-3 py-2" aria-label="Main">
-        <p className="px-3 pb-2 text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">Workspace</p>
+        {NAV_GROUPS.map((group) => (
+        <div key={group.id} className="pb-3">
+        <p className="px-3 pb-1 text-[11px] font-medium text-muted-foreground">{lang === 'ar' ? group.labelAr : group.label}</p>
         <ul className="flex flex-col gap-0.5">
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.filter((item) => item.group === group.id).map((item) => {
             const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
             const badge = item.href === '/history' ? pending : item.href === '/dyes' ? lowStock : 0
             return (
@@ -67,6 +69,8 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
             )
           })}
         </ul>
+        </div>
+        ))}
       </nav>
 
       <div className="m-3 rounded-[18px] bg-white/55 p-4 ring-1 ring-white/70">

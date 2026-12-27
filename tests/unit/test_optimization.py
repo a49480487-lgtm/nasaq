@@ -13,7 +13,7 @@ def test_cost_is_linear_in_concentration():
 
 
 def test_pareto_filter():
-    pts = [[1, 5], [2, 3], [3, 4], [4, 1]]    # [3,4] is dominated by [2,3]
+    pts = [[1, 5], [2, 3], [3, 4], [4, 1]]
     assert non_dominated(pts).tolist() == [True, True, False, True]
 
 

@@ -1,5 +1,3 @@
-"""Train every model once (about a minute): colour hybrid, fabric GSM/thickness, Raman classifiers.
-Run:  python scripts/train_all.py"""
 import subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]

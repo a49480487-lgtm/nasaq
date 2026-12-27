@@ -1,18 +1,19 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Geist_Mono, Urbanist } from 'next/font/google'
+import { Geist_Mono, Cormorant_Garamond, Urbanist } from 'next/font/google'
 import { ThemeProvider } from '@/components/theme-provider'
 import { LanguageProvider } from '@/components/lang-provider'
 import { ArabicPage } from '@/components/arabic-page'
 import './globals.css'
 
 const urbanist = Urbanist({ subsets: ['latin'], variable: '--font-urbanist', weight: ['400', '500', '600', '700'] })
+const brandFont = Cormorant_Garamond({ subsets: ['latin'], variable: '--font-brand', weight: ['600'], style: ['italic'] })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata: Metadata = {
   title: {
-    default: 'Textile Color Intelligence',
-    template: '%s · Textile Color Intelligence',
+    default: 'Nasaq',
+    template: '%s · Nasaq',
   },
   description:
     'ML-driven dye formulation platform for textile mills: predict shades, optimize recipes for Delta E 2000 and cost.',
@@ -43,7 +44,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${urbanist.variable} ${geistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${urbanist.variable} ${geistMono.variable} ${brandFont.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

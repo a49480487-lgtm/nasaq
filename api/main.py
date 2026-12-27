@@ -1,4 +1,3 @@
-"""FastAPI backend.  Run:  uvicorn api.main:app --reload --port 8000"""
 import json
 import os
 from pathlib import Path
@@ -17,6 +16,7 @@ from . import db
 from .auth import current_user, router as auth_router
 from .routes_cotton import router as cotton_router
 from .routes_extra import router as extra_router
+from .routes_lab import router as lab_router
 from textile_color.core.color import (delta_e2000, hex_to_lab, hex_to_rgb, lab_to_hex, lab_to_rgb,
                                      shade_family)
 from textile_color.models.model_card import LIMITATIONS
@@ -32,6 +32,7 @@ db.init()
 app.include_router(auth_router)
 app.include_router(extra_router)
 app.include_router(cotton_router)
+app.include_router(lab_router)
 MODEL = get_model()
 MODEL_NAME = type(MODEL).__name__
 
@@ -85,7 +86,6 @@ class ReachRequest(ApiModel):
 
 
 def _scalar(x, default=0.0) -> float:
-    """A JSON-safe float from a numpy scalar, a one-element array or a plain number."""
     try:
         arr = np.asarray(x, dtype=float).ravel()
         return float(arr[0]) if arr.size else float(default)
@@ -114,7 +114,7 @@ def predict(req: PredictRequest, user: dict = Depends(current_user)):
         return _predict(req, user)
     except HTTPException:
         raise
-    except Exception as exc:  # noqa: BLE001 - the page must say what went wrong
+    except Exception as exc:
         import traceback
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"{type(exc).__name__}: {exc}") from exc
@@ -176,15 +176,14 @@ def _predict(req: PredictRequest, user: dict):
 def recommend(req: RecommendRequest, user: dict = Depends(current_user)):
     t = _target(req.target_hex, req.target_lab)
     prices = req.prices.model_dump()
-    # a missing or zero price must not take the whole page down: fall back to the configured costs
     try:
-        from .costs import default_prices  # type: ignore
+        from .costs import default_prices
         prices = {**default_prices(), **{k: v for k, v in prices.items() if v}}
     except Exception:
         pass
     try:
         result = explore(t, MODEL, Process(**req.process.model_dump()), prices, req.max_delta_e)
-    except Exception as exc:  # noqa: BLE001 - the page must say what went wrong
+    except Exception as exc:
         import traceback
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"{type(exc).__name__}: {exc}") from exc
@@ -197,7 +196,6 @@ def recommend(req: RecommendRequest, user: dict = Depends(current_user)):
 
 @app.post("/api/reach")
 def reach(req: ReachRequest, user: dict = Depends(current_user)):
-    """Is the picked colour inside the gamut of the available dyes? Returns the closest reachable colour."""
     t = hex_to_lab(req.target_hex)
     out = closest_reachable(t, MODEL, Process(**req.process.model_dump()))
     out["target_lab"] = dict(zip("Lab", map(float, t)))

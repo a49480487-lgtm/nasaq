@@ -1,4 +1,3 @@
-"""xlsx -> clean CSVs (+ synthetic thickness).  Run:  python scripts/prepare_fabric_data.py <Training.xlsx> <Testing.xlsx>"""
 import sys
 from pathlib import Path
 import pandas as pd
@@ -11,7 +10,6 @@ tr = pd.read_excel(sys.argv[1]).rename(columns={"St.Len": "stitch_length_mm10", 
 te = pd.read_excel(sys.argv[2]).rename(columns={"SL (mm for 10L)": "stitch_length_mm10", "YC (Ne, 100% Cotton)": "yarn_count_ne",
       "M/C D (inches)": "machine_diameter_in", "F. Dia (inches)": "fabric_diameter_in", "GSM": "gsm", "Color": "color_name"})
 cols = ["stitch_length_mm10", "yarn_count_ne", "machine_diameter_in", "fabric_diameter_in", "gsm", "color_name"]
-# extra columns exist ONLY in the Training file (the Testing file has no gauge / fabric details / yarn type / comments)
 tr["comments"] = tr["comments"].fillna("none").astype(str)
 tr["yarn_process"] = tr["yarn_raw"].astype(str).str.split("-").str[3:].str.join("-")
 top = tr["yarn_process"].value_counts().head(12).index

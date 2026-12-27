@@ -1,22 +1,3 @@
-"""Chance-constrained recipe design: choose a recipe by its probability of passing tolerance.
-
-The v1 search minimised a weighted sum of predicted dE00 and cost. That has two defects a
-reviewer can see immediately:
-
-  * it treats a predicted dE00 of 0.8 and a predicted dE00 of 0.8 with a +/-1.5 band as
-    equally good, although one is far more likely to pass the customer's tolerance;
-  * with a monotone process model it drove salt, alkali, temperature and time to their
-    upper bounds, because nothing in the objective priced them.
-
-This module scores a recipe by P(dE00 <= tolerance), taken from the conformal calibrator
-fitted on held-out dyeings, and prices the whole process through CostModel. The search
-runs differential evolution over dye concentrations and, optionally, the five process
-settings, inside a physical window that has interior optima (configs/process_ranges.yaml).
-
-The output is a Pareto set over (cost, P(pass)) plus three labelled picks, and every
-candidate carries the upper bound on dE00 so the interface can show the risk rather than
-a single number.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -78,11 +59,6 @@ def process_defaults() -> dict:
 
 
 def _front(cost, p_pass):
-    """Non-dominated mask over (cost, -p_pass): lower cost and higher pass probability.
-
-    Vectorised: sort by cost, then a point survives only if no cheaper point has at
-    least its pass probability.
-    """
     cost = np.asarray(cost, float); p = np.asarray(p_pass, float)
     if len(cost) == 0:
         return np.zeros(0, bool)
@@ -102,7 +78,6 @@ def optimise(target_lab, model: ForwardModel, calibrator: ConformalCalibrator,
              cost_model: CostModel | None = None, tolerance: float = DEFAULT_TOLERANCE,
              optimize_process: bool = True, available=tuple(DYE_NAMES),
              family: str | None = None, seed: int = 42, fixed_process: dict | None = None) -> dict:
-    """Return candidates, a Pareto front and three labelled recommendations."""
     target = np.asarray(target_lab, float).reshape(1, 3)
     cost_model = cost_model or CostModel.default()
     dye_cfg = load_config("dyes")["dyes"]
@@ -143,20 +118,15 @@ def optimise(target_lab, model: ForwardModel, calibrator: ConformalCalibrator,
         differential_evolution(f, bounds, popsize=popsize, maxiter=maxiter, tol=1e-4, seed=seed,
                                polish=False, vectorized=True, updating="deferred")
 
-    # 1. risk-first: maximise P(pass), cost is a tie-breaker
     for w in (0.0, 0.25, 0.75):
         run(lambda de, p, c, w=w: (1.0 - p) + w * c)
-    # 2. cost-first subject to a pass probability of 90% and 95%
     for floor in (0.90, 0.95):
         run(lambda de, p, c, floor=floor: c + 50.0 * np.maximum(0.0, floor - p))
-    # 3. closest colour, for the case where nothing passes
     run(lambda de, p, c: de)
 
     V = np.round(np.vstack(archive), 4)
     V = np.unique(V, axis=0)
     X, mean, sigma, de, bound, p, cost = evaluate(V)
-    # When nothing can pass, the (cost, P) front collapses onto the cheapest recipe,
-    # which is useless. In that case rank by colour error instead and say so in the output.
     best_p = float(np.max(p)) if len(p) else 0.0
     achievable = bool(best_p >= float(calibrator.nominal))
     keep = _front(cost, p) if achievable else _front(cost, -de)
@@ -200,7 +170,6 @@ def optimise(target_lab, model: ForwardModel, calibrator: ConformalCalibrator,
     if cheapest is None:
         cheapest = min(front, key=lambda c: c.cost) if front else best
 
-    # the cost card may only claim to pass when a recipe actually clears the target
     cost_label = "Lowest cost that passes" if passing else "Cheapest option"
 
     picks, seen = [], set()
@@ -231,7 +200,6 @@ def optimise(target_lab, model: ForwardModel, calibrator: ConformalCalibrator,
 
 def closest_reachable(target_lab, model: ForwardModel, process: dict, seed: int = 42,
                       max_pct: float = 3.0) -> dict:
-    """The closest colour the available dyes can reach at the given process settings."""
     target = np.asarray(target_lab, float).reshape(1, 3)
     proc = np.array([process[n] for n in PROCESS_NAMES], float)
 

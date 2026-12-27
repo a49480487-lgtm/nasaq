@@ -19,16 +19,15 @@ type Info = {
 }
 type Sample = { shifts: number[]; intensities: number[]; true: { color_group: string; exposure_week: string } }
 
-const TASK_LABEL = { color_group: 'Dye colour group', exposure_week: 'Exposure week' } as const
+const TASK_LABEL = { color_group: 'Dye color group', exposure_week: 'Exposure week' } as const
 
-/** Accepts one intensity per line, or "shift, intensity" per line (separated by comma, semicolon, tab or space). */
 function parseSpectrum(text: string): number[] {
   const rows = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
   const out: number[] = []
   for (const row of rows) {
     const cells = row.split(/[,;\t ]+/).map(Number)
     if (cells.some((c) => Number.isNaN(c))) {
-      if (!out.length) continue // header line
+      if (!out.length) continue
       throw new Error('The file contains a non-numeric line.')
     }
     out.push(cells[cells.length - 1])

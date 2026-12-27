@@ -18,7 +18,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       const saved = window.localStorage.getItem(KEY) as Lang | null
       if (saved === 'ar' || saved === 'en') setLangState(saved)
     } catch {
-      /* ignore */
     }
   }, [])
 
@@ -33,7 +32,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     try {
       window.localStorage.setItem(KEY, l)
     } catch {
-      /* ignore */
     }
   }, [])
 

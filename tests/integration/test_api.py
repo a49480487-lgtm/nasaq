@@ -1,4 +1,3 @@
-
 from helpers import authed_client
 
 client = authed_client()

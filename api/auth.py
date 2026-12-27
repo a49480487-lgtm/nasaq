@@ -1,4 +1,3 @@
-"""Register / login / current user. Passwords: scrypt (stdlib). Tokens: JWT HS256 (PyJWT), 7 days."""
 import base64
 import hashlib
 import hmac
@@ -28,7 +27,6 @@ def _secret() -> str:
     env = os.environ.get("JWT_SECRET", "").strip()
     if env:
         return env
-    # Never write secrets to disk inside the project tree; use an ephemeral in-memory key for dev.
     return _EPHEMERAL_SECRET
 
 

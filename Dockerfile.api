@@ -7,7 +7,6 @@ COPY api ./api
 COPY scripts ./scripts
 COPY configs ./configs
 COPY data ./data
-# train the models inside the image (about a minute)
 RUN python scripts/train_all.py
 ENV DB_PATH=/app/storage/app.db
 VOLUME /app/storage

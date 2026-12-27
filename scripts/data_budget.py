@@ -1,18 +1,3 @@
-"""What would N real dyeings buy? A calibration-budget experiment.
-
-The project has 18 real measurements (15 single dyes, 3 equal-part mixtures). Everything
-else about process effects is simulated. This script answers the question a reviewer
-actually asks: how many measured dyeings would make the intervals trustworthy, and what
-does the model do today when it meets real data?
-
-Part A  transfer error: the shipped hybrid model applied to the 18 real points.
-Part B  real calibration budget: conformal calibration on n of the 18, coverage on the rest.
-Part C  simulated budget: the same exercise at scale, with a realistic bias added, so the
-        curve can be extrapolated past 18.
-Part D  the finite-sample floor: the smallest calibration set that can support an interval.
-
-Run:  python scripts/data_budget.py
-"""
 import itertools
 import json
 import sys
@@ -34,7 +19,6 @@ RNG = np.random.default_rng(7)
 
 
 def json_safe(obj):
-    """Replace NaN and infinity with None so the API can serve the file as strict JSON."""
     import math
     if isinstance(obj, dict):
         return {k: json_safe(v) for k, v in obj.items()}
@@ -51,12 +35,6 @@ def json_safe(obj):
 
 
 def real_rows() -> pd.DataFrame:
-    """The 18 real measurements as model input rows.
-
-    The three mixtures have no process columns in the source file; they were dyed with the
-    same recipe as the singles (70 C, 5 g/L Na2CO3, 1:10), so those values are filled in
-    and the fill is recorded in the output.
-    """
     d = pd.read_csv(ROOT / "data/real/polyu_water.csv")
     out = pd.DataFrame({
         "yellow_pct": d["yellow_%owf"].fillna(0.0),
@@ -84,7 +62,6 @@ def part_a(model, rows):
 
 
 def part_b(de, sigma, levels=(0.90,)):
-    """Coverage of a conformal bound calibrated on n real points, evaluated on the rest."""
     n_max = len(de)
     out = []
     for n in range(5, n_max):
@@ -107,13 +84,11 @@ def part_b(de, sigma, levels=(0.90,)):
 
 
 def part_c(model, sigma_scale: float):
-    """Simulated budget: realistic bias added to the test split, then calibrate on n."""
     te = pd.read_csv(ROOT / "data/test.csv")
     X, Y = te[FEATURES].values, te[TARGETS].values
     mean, std = model.predict_with_uncertainty(X)
     sigma = np.sqrt((std ** 2).sum(1))
     de0 = delta_e2000(mean, Y)
-    # a real-vs-simulator bias: a Lab offset of magnitude drawn from the observed transfer error
     bias = RNG.normal(0, 1, (len(X), 3))
     bias /= np.linalg.norm(bias, axis=1, keepdims=True)
     mag = RNG.gamma(shape=2.0, scale=sigma_scale / 2.0, size=len(X))

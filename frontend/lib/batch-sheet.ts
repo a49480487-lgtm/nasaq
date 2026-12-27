@@ -15,7 +15,6 @@ export type BatchSheetInput = {
   note?: string
 }
 
-/** Ask the backend for a real PDF and save it. No print dialog. */
 export async function downloadBatchSheet(body: BatchSheetInput) {
   const res = await fetch('/api/report/batch-sheet', {
     method: 'POST',

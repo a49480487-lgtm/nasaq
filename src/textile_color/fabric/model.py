@@ -1,5 +1,3 @@
-"""Knit-fabric property models: stitch length, yarn count, machine & fabric diameter -> GSM and thickness.
-5-member bootstrap XGBoost ensemble per target; ensemble spread = uncertainty."""
 import joblib
 import numpy as np
 import pandas as pd
@@ -8,20 +6,18 @@ from xgboost import XGBRegressor
 from .data import EXTRA_CAT, FEATURES
 
 TARGETS = {"gsm": "gsm", "thickness_mm": "thickness_mm"}
-# physics prior for GSM: looser knit (longer stitch) and finer yarn (higher Ne) -> lighter; tighter -> heavier
 GSM_MONOTONE = {"stitch_length_mm10": -1, "yarn_count_ne": -1, "tightness": 1}
 
 
 def engineer(df: pd.DataFrame) -> pd.DataFrame:
     X = df[FEATURES].astype(float).copy()
     tex = 590.5 / X["yarn_count_ne"]
-    X["tightness"] = np.sqrt(tex) / (X["stitch_length_mm10"] / 10.0)     # cover-factor style tightness
+    X["tightness"] = np.sqrt(tex) / (X["stitch_length_mm10"] / 10.0)
     X["diameter_ratio"] = X["fabric_diameter_in"] / X["machine_diameter_in"]
     return X
 
 
 def engineer_ext(df: pd.DataFrame, vocab: dict) -> pd.DataFrame:
-    """4 knitting inputs + tightness + one-hot of the optional descriptive inputs (fixed vocabulary)."""
     X = engineer(df)
     for c in EXTRA_CAT:
         col = df[c].astype(str).values
@@ -35,12 +31,11 @@ class FabricModel:
         self.members = members or {}
         self.domain = domain or {}
         self.full_range = full_range or {}
-        self.ext_members = ext_members or []      # extended GSM model (needs the optional descriptive inputs)
+        self.ext_members = ext_members or []
         self.vocab = vocab or {}
 
     def fit(self, df: pd.DataFrame, n_members=5, seed=42):
         X = engineer(df)
-        # "supported" = where 98 % of the training data lies; outside it the model mostly extrapolates
         self.domain = {c: [float(df[c].quantile(0.01)), float(df[c].quantile(0.99))] for c in FEATURES}
         self.full_range = {c: [float(df[c].min()), float(df[c].max())] for c in FEATURES}
         rng = np.random.default_rng(seed)
@@ -54,7 +49,6 @@ class FabricModel:
                                        colsample_bytree=0.9, n_jobs=1, random_state=seed + k,
                                        monotone_constraints=mono).fit(X.iloc[idx], y[idx]))
             self.members[t] = ms
-        # extended GSM model: only if the descriptive columns exist in the training data
         if all(c in df.columns and df[c].notna().all() for c in EXTRA_CAT):
             self.vocab = {c: sorted(df[c].astype(str).unique()) for c in EXTRA_CAT}
             Xe = engineer_ext(df, self.vocab)

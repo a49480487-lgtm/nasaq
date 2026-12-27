@@ -1,4 +1,3 @@
-"""Evaluation helpers shared by the training script and (later) notebooks."""
 import numpy as np
 from ..core.color import delta_e2000
 from ..models.base import FEATURES, TARGETS
@@ -43,7 +42,6 @@ def evaluate(model, df) -> dict:
     fam: dict[str, list] = {}
     for d, (L, a, b) in zip(de, Y):
         fam.setdefault(hue_family(L, a, b), []).append(d)
-    # fraction of channel errors inside +-2 sigma of the ensemble spread (honest coverage)
     coverage = float((np.abs(err) <= 2 * np.maximum(std, 1e-9)).mean())
     return {
         "n": int(len(df)),

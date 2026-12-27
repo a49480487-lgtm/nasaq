@@ -1,4 +1,3 @@
-"""The calibrated physics must keep reproducing the REAL PolyU measurements (Levafix CA, cotton, water)."""
 from pathlib import Path
 import numpy as np, pandas as pd
 from textile_color.core.color import delta_e2000, reflectance_to_lab

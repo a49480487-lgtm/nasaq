@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { InfoHint } from '@/components/ui/info-hint'
 import { useLang } from '@/components/lang-provider'
+import { FabricSwatch } from '@/components/dye/fabric-swatch'
 import { useStore } from '@/components/store-provider'
 import { apiCreateDyeingRecipe, apiRecommend, apiRecordMeasurement } from '@/lib/api'
 import { downloadBatchSheet } from '@/lib/batch-sheet'
@@ -26,8 +27,7 @@ const END_USES = [
 export default function StartPage() {
   const { t, lang } = useLang()
   const { addHistory } = useStore()
-  const [step, setStep] = useState(0)
-  const [operation, setOperation] = useState('exhaust')
+  const [step, setStep] = useState(1)
   const [fabricType, setFabricType] = useState('100% cotton single jersey')
   const [gsm, setGsm] = useState(180)
   const [batchKg, setBatchKg] = useState(25)
@@ -48,7 +48,7 @@ export default function StartPage() {
   const steps = [
     t('Operation', 'العملية'),
     t('Fabric', 'القماش'),
-    t('Target colour', 'اللون الهدف'),
+    t('Target color', 'اللون الهدف'),
     t('Dyeing conditions', 'ظروف الصباغة'),
     t('Recommendations', 'التوصيات'),
     t('Review and save', 'المراجعة والحفظ'),
@@ -117,7 +117,7 @@ export default function StartPage() {
         cost: chosen.cost,
         uncertainty: chosen.uncertainty,
         strategy: 'accuracy',
-        status: 'pending',
+        status: 'Pending',
         operator: 'you',
       })
     } catch (e) {
@@ -185,12 +185,12 @@ export default function StartPage() {
       steps: [
         'You decide the process. Exhaust dyeing is the only one this model covers, so pick it.',
         'You decide the fabric. The order states 25 kg of 180 g/m² jersey, so those three numbers go in.',
-        'You decide the colour. The customer sent a terracotta swatch; type its code or pick it from the photo.',
-        'You decide how close the colour must be. Apparel is about 1.0, so keep the apparel chip.',
-        'The app answers: three recipes, each with its colour difference in words, its chance of passing, and the kilograms for this batch. A good result is a close verdict with a pass rate near 90 in 100.',
+        'You decide the color. The customer sent a terracotta swatch; type its code or pick it from the photo.',
+        'You decide how close the color must be. Apparel is about 1.0, so keep the apparel chip.',
+        'The app answers: three recipes, each with its color difference in words, its chance of passing, and the kilograms for this batch. A good result is a close verdict with a pass rate near 90 in 100.',
         'You review and save, then record what the lab measures. That is the loop closing.',
       ],
-      outTitle: 'Now the same order in a colour the dyes cannot reach',
+      outTitle: 'Now the same order in a color the dyes cannot reach',
       out: 'Switch the target to navy #1B2A4A and run it again. The app will not invent a recipe: it says the closest match and how likely it is to pass, and offers the nearest reachable option.',
     },
     ar: {
@@ -212,14 +212,13 @@ export default function StartPage() {
 
   function startScenario() {
     setScenario(true)
-    setOperation('exhaust')
     setFabricType('100% cotton single jersey')
     setGsm(180)
     setBatchKg(25)
     setHex('#B05A3C')
     setEndUse('apparel')
     setTolerance(1)
-    setStep(0)
+    setStep(1)
   }
 
   const canContinue = useMemo(() => (step === 2 ? /^#[0-9a-fA-F]{6}$/.test(hex) : true), [step, hex])
@@ -227,17 +226,17 @@ export default function StartPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-5 pb-16">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{t('Guided colour match', 'مطابقة اللون خطوة بخطوة')}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{t('Guided color match', 'مطابقة اللون خطوة بخطوة')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {t(
-            'Six short steps from a target colour to a recipe you can save. The other pages stay as they are; this puts them in order.',
-            'ست خطوات قصيرة من اللون الهدف إلى وصفة قابلة للحفظ. بقية الصفحات كما هي، وهذه ترتّبها.',
+            'Five short steps from a target color to a recipe you can save. The other pages stay as they are; this puts them in order.',
+            'خمس خطوات قصيرة من اللون الهدف إلى وصفة قابلة للحفظ. بقية الصفحات كما هي، وهذه ترتّبها.',
           )}
         </p>
       </div>
 
       <ol className="flex flex-wrap gap-2">
-        {steps.map((label, i) => (
+        {steps.map((label, i) => i > 0 && (
           <li key={label}>
             <button
               type="button"
@@ -247,7 +246,7 @@ export default function StartPage() {
                 (i === step ? 'bg-primary text-primary-foreground ring-primary' : i < step ? 'bg-secondary text-secondary-foreground ring-border' : 'bg-card text-muted-foreground ring-border')
               }
             >
-              <span className="font-mono">{i < step ? <Check className="size-3" /> : i + 1}</span>
+              <span className="font-mono">{i < step ? <Check className="size-3" /> : i}</span>
               {label}
             </button>
           </li>
@@ -282,7 +281,7 @@ export default function StartPage() {
           <div>
             <div className="text-sm font-medium">{t('Not sure where to start?', 'لا تعرف من أين تبدأ؟')}</div>
             <p className="text-[12.5px] text-muted-foreground">
-              {t('Walk a real order with me: 25 kg of cotton jersey in terracotta for apparel, six steps, about two minutes.', 'امشِ معي طلبًا حقيقيًا: 25 كجم قماش قطن بلون طيني لملابس، ست خطوات، نحو دقيقتين.')}
+              {t('Walk a real order with me: 25 kg of cotton jersey in terracotta for apparel, five steps, about two minutes.', 'امشِ معي طلبًا حقيقيًا: 25 كجم قماش قطن بلون طيني لملابس، خمس خطوات، نحو دقيقتين.')}
             </p>
           </div>
           <Button size="sm" onClick={startScenario}>{t('Start the worked example', 'ابدأ المثال المحلول')}</Button>
@@ -290,38 +289,6 @@ export default function StartPage() {
       )}
 
       {error && <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>}
-
-      {step === 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('What are you doing?', 'ما نوع العملية؟')}</CardTitle>
-            <CardDescription>
-              {t('Only exhaust dyeing on cotton is wired to the model today. The others are shown so you know where they will live.', 'الصباغة بالاستنزاف على القطن هي المدعومة حاليًا. الأخريان مذكورتان لتعرف مكانهما لاحقًا.')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-3 sm:grid-cols-3">
-            {[
-              { id: 'exhaust', title: t('Exhaust dyeing', 'صباغة بالاستنزاف'), body: t('Cotton in a dye bath, salt and alkali added. This is what the model was built for.', 'القطن في حمّام الصبغة مع الملح والقلوي. هذا ما بُني له النموذج.'), ready: true },
-              { id: 'continuous', title: t('Continuous padding', 'تغميس مستمر'), body: t('Pad, dry, fix. Not covered by the current model.', 'تغميس وتجفيف وتثبيت. غير مشمول في النموذج الحالي.'), ready: false },
-              { id: 'garment', title: t('Garment dyeing', 'صباغة الملابس'), body: t('Finished pieces dyed in a drum. Not covered yet.', 'قطع جاهزة تُصبغ في أسطوانة. غير مشمولة بعد.'), ready: false },
-            ].map((op) => (
-              <button
-                key={op.id}
-                type="button"
-                disabled={!op.ready}
-                onClick={() => setOperation(op.id)}
-                className={'rounded-xl p-4 text-start ring-1 transition-colors ' + (operation === op.id ? 'bg-secondary ring-primary' : 'bg-card ring-border') + (op.ready ? '' : ' cursor-not-allowed opacity-55')}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-medium">{op.title}</span>
-                  {!op.ready && <Badge variant="outline">{t('later', 'لاحقًا')}</Badge>}
-                </div>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">{op.body}</p>
-              </button>
-            ))}
-          </CardContent>
-        </Card>
-      )}
 
       {step === 1 && (
         <Card>
@@ -350,8 +317,8 @@ export default function StartPage() {
       {step === 2 && (
         <Card>
           <CardHeader>
-            <CardTitle>{t('Target colour', 'اللون الهدف')}</CardTitle>
-            <CardDescription>{t('Type a code, use the colour picker, or upload a photo and click the colour in it.', 'اكتب الكود أو استخدم منتقي اللون أو ارفع صورة وانقر على اللون فيها.')}</CardDescription>
+            <CardTitle>{t('Target color', 'اللون الهدف')}</CardTitle>
+            <CardDescription>{t('Type a code, use the color picker, or upload a photo and click the color in it.', 'اكتب الكود أو استخدم منتقي اللون أو ارفع صورة وانقر على اللون فيها.')}</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-[180px_1fr]">
             <div>
@@ -359,7 +326,7 @@ export default function StartPage() {
               <Input className="mt-2 font-mono" value={hex} onChange={(e) => setHex(e.target.value.toUpperCase())} />
               <input
                 type="color"
-                aria-label={t('Colour picker', 'منتقي اللون')}
+                aria-label={t('Color picker', 'منتقي اللون')}
                 value={/^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#B05A3C'}
                 onChange={(e) => setHex(e.target.value.toUpperCase())}
                 className="mt-2 h-9 w-full cursor-pointer rounded-lg bg-transparent"
@@ -373,16 +340,18 @@ export default function StartPage() {
               </label>
               <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
                 {t(
-                  'A photo carries its own lighting and white balance, so a colour picked from it is approximate unless the shot was taken under a calibrated light.',
+                  'A photo carries its own lighting and white balance, so a color picked from it is approximate unless the shot was taken under a calibrated light.',
                   'الصورة تحمل إضاءتها وتوازنها الأبيض، لذا اللون المأخوذ منها تقريبي إلا إذا صُوّرت تحت إضاءة معايرة.',
                 )}
               </p>
-              {imageUrl && <p className="mt-1 text-[12px] text-muted-foreground">{t('Click anywhere on the photo to take that colour.', 'انقر في أي مكان في الصورة لأخذ ذلك اللون.')}</p>}
+              {imageUrl && <p className="mt-1 text-[12px] text-muted-foreground">{t('Click anywhere on the photo to take that color.', 'انقر في أي مكان في الصورة لأخذ ذلك اللون.')}</p>}
               <canvas ref={canvasRef} onClick={pickFromImage} className={'mt-2 w-full rounded-xl ring-1 ring-border ' + (imageUrl ? 'cursor-crosshair' : 'hidden')} />
             </div>
           </CardContent>
         </Card>
       )}
+
+      {step === 2 && <FabricSwatch hex="" />}
 
       {step === 3 && (
         <Card>
@@ -393,7 +362,7 @@ export default function StartPage() {
           <CardContent className="space-y-4">
             <div>
               <div className="text-sm font-medium">{t('What is it for?', 'ما استخدامه النهائي؟')}</div>
-              <p className="mb-2 text-[12px] text-muted-foreground">{t('This sets how close the colour has to be.', 'هذا يحدد مدى قرب اللون المطلوب.')}</p>
+              <p className="mb-2 text-[12px] text-muted-foreground">{t('This sets how close the color has to be.', 'هذا يحدد مدى قرب اللون المطلوب.')}</p>
               <div className="flex flex-wrap gap-2">
                 {END_USES.map((u) => (
                   <button
@@ -435,14 +404,16 @@ export default function StartPage() {
                 <Input className="mt-1" type="number" value={process.liquorRatio} onChange={(e) => setProcess({ ...process, liquorRatio: Number(e.target.value) })} />
               </label>
               <label className="text-sm">
-                {t('Acceptable colour difference', 'الفرق اللوني المقبول')}
-                <InfoHint term="ΔE00">{t('The size of a colour difference as the eye sees it. Under 1 is a close match, 1 to 2 needs a lab check, above 2 reads as a different colour.', 'مقدار فرق اللون كما تراه العين. أقل من 1 قريب، ومن 1 إلى 2 يحتاج فحص معمل، وأكثر من 2 لون مختلف.')}</InfoHint>
+                {t('Acceptable color difference', 'الفرق اللوني المقبول')}
+                <InfoHint term="ΔE00">{t('The size of a color difference as the eye sees it. Under 1 is a close match, 1 to 2 needs a lab check, above 2 reads as a different color.', 'مقدار فرق اللون كما تراه العين. أقل من 1 قريب، ومن 1 إلى 2 يحتاج فحص معمل، وأكثر من 2 لون مختلف.')}</InfoHint>
                 <Input className="mt-1" type="number" step="0.1" value={tolerance} onChange={(e) => setTolerance(Number(e.target.value))} />
               </label>
             </div>
           </CardContent>
         </Card>
       )}
+
+      {step === 4 && chosen && <FabricSwatch hex={chosen.hex} />}
 
       {step === 4 && (
         <div className="space-y-4">
@@ -461,7 +432,7 @@ export default function StartPage() {
           {result && achievable === false && (
             <p className="rounded-xl bg-secondary px-4 py-3 text-sm">
               {t(
-                'These three dyes do not reach that colour with 90% confidence at this tolerance. The closest match is ',
+                'These three dyes do not reach that color with 90% confidence at this tolerance. The closest match is ',
                 'هذه الأصابع الثلاثة لا تبلغ ذلك اللون بثقة 90% عند هذه السماحية. أقرب مطابقة ',
               )}
               {plainDelta(result.recommendations && result.recommendations[0] ? result.recommendations[0].candidate.deltaE : null, lang).headline.replace(/^[^0-9]*/, '')}
@@ -471,7 +442,7 @@ export default function StartPage() {
               )}
               {Math.round(((result as unknown as { bestPPass?: number }).bestPPass ?? 0) * 100)}
               {t(
-                ' in 100 lab dips would pass. Pick a nearer colour, loosen the tolerance, or accept a lab check.',
+                ' in 100 lab dips would pass. Pick a nearer color, loosen the tolerance, or accept a lab check.',
                 ' من كل 100 عينة معمل تنجح. اختر لونًا أقرب أو خفّف السماحية أو اقبل فحص معمل.',
               )}
             </p>
@@ -580,7 +551,7 @@ export default function StartPage() {
             </CardHeader>
             <CardContent className="flex flex-wrap items-end gap-3">
               <label className="text-sm">
-                {t('Measured colour', 'اللون المقيس')}
+                {t('Measured color', 'اللون المقيس')}
                 <Input className="mt-1 w-40 font-mono" placeholder="#RRGGBB" value={actualHex} onChange={(e) => setActualHex(e.target.value.toUpperCase())} />
               </label>
               <Button variant="outline" onClick={recordDip} disabled={busy || !savedId || !/^#[0-9a-fA-F]{6}$/.test(actualHex)}>
@@ -599,7 +570,7 @@ export default function StartPage() {
       )}
 
       <div className="flex items-center justify-between">
-        <Button variant="outline" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}>
+        <Button variant="outline" onClick={() => setStep(Math.max(1, step - 1))} disabled={step === 1}>
           <ArrowLeft className="size-4" /> {t('Back', 'رجوع')}
         </Button>
         {step < 4 ? (

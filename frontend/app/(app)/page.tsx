@@ -1,10 +1,9 @@
 import Link from 'next/link'
 import { ArrowRight, Pipette } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { DemoNotice, PageHeader } from '@/components/shared'
+import { PageHeader } from '@/components/shared'
+import { ShadeShelf } from '@/components/dashboard/shade-shelf'
 import { KpiGrid } from '@/components/dashboard/kpi-grid'
-import { AccuracyTrendChart } from '@/components/dashboard/accuracy-trend-chart'
-import { DyeConsumptionChart } from '@/components/dashboard/dye-consumption-chart'
 import { RecentActivity } from '@/components/dashboard/recent-activity'
 import { InventoryAlerts } from '@/components/dashboard/inventory-alerts'
 
@@ -13,7 +12,7 @@ export default function DashboardPage() {
     <>
       <PageHeader
         title="Production overview"
-        description="Shade-matching performance, recipe costs and lab activity across the last 12 weeks."
+        description="Shade-matching performance, recipe costs and lab activity from your saved history."
         actions={
           <Button nativeButton={false} render={<Link href="/recommend" />}>
             <Pipette data-icon="inline-start" />
@@ -21,30 +20,12 @@ export default function DashboardPage() {
           </Button>
         }
       />
-      <Link
-        href="/start"
-        className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-secondary px-5 py-4 ring-1 ring-border transition-colors hover:bg-secondary/80"
-      >
-        <div>
-          <div className="text-[15px] font-semibold">New here? Start the guided match</div>
-          <div className="mt-0.5 text-[12.5px] text-muted-foreground">
-            Six steps: operation, fabric, target colour, conditions, recommendations, save. About two minutes.
-          </div>
-        </div>
-        <span className="inline-flex items-center gap-1 text-sm font-medium">
-          Start <ArrowRight className="size-4" />
-        </span>
-      </Link>
-      <DemoNotice>The top cards and the recent list come from your saved history. The weekly performance and dye consumption charts are sample data. Stock levels come from your Dyes & Prices page.</DemoNotice>
+      <ShadeShelf />
       <div className="flex flex-col gap-6">
         <KpiGrid />
         <div className="grid gap-6 xl:grid-cols-3">
-          <AccuracyTrendChart className="xl:col-span-2" />
-          <InventoryAlerts />
-        </div>
-        <div className="grid gap-6 xl:grid-cols-3">
           <RecentActivity className="xl:col-span-2" />
-          <DyeConsumptionChart />
+          <InventoryAlerts />
         </div>
         <Link
           href="/model"

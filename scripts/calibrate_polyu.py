@@ -1,9 +1,3 @@
-"""Calibrate a Kubelka-Munk dye model on REAL PolyU data (Levafix CA Red/Yellow/Blue on cotton, water, D65/10 deg)
-using the 15 SINGLE-dye measurements, then PREDICT the 3 real MIXTURE samples (true out-of-sample test).
-
-K/S is additive in concentration (Beer-Lambert-like): K/S(l) = K/S_fabric + sum_d c_d * k_d(l).
-Each k_d(l) = a_d * [ band(l; lambda_max, width, shape) + beta ]  with a_d fixed so that sum_l k_d = measured K/S_sum slope.
-Free params per dye: width, shape, baseline beta (+1 shared fabric K/S). lambda_max from the paper's calibration table."""
 import json, sys
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -18,7 +12,6 @@ single = {k: d[d.dye_name == f"Levafix {k.title()} CA"].sort_values("total_dye_c
 mix = d[d.dye_name.str.contains("mix")].sort_values("total_dye_conc_%owf")
 lab_of = lambda df: df[["L*", "a*", "b*"]].values
 
-# K/S_sum slope per % owf: linear fit through the origin on c >= 0.5 (K/S is linear there)
 slope = {}
 for k, s in single.items():
     s2 = s[s["total_dye_conc_%owf"] >= 0.5]
@@ -73,12 +66,10 @@ print("K/S_sum slopes per %owf:", {k: round(v, 1) for k, v in slope.items()})
 _, _, _de = report(train, "TRAIN  single dyes (15)")
 for (c, l), e in zip(train, _de):
     k = list(c)[0]; print(f"   {k:6s} {c[k]:>4}%  measured {np.round(l,1)}  predicted {np.round(predict_lab(c, P),1)}  dE2000 {e:.1f}")
-# out-of-sample: the 3 real mixtures
 mix_items = [({"red": r, "yellow": y, "blue": b}, l) for r, y, b, l in zip(mix["red_%owf"], mix["yellow_%owf"], mix["blue_%owf"], lab_of(mix))]
 pr, tr, de = report(mix_items, "TEST   real mixtures  (3)")
 for (c, _), p_, t_, e in zip(mix_items, pr, tr, de):
     print(f"   R{c['red']} Y{c['yellow']} B{c['blue']}  predicted {np.round(p_,1)}  measured {np.round(t_,1)}  dE2000 {e:.2f}")
-# leave-one-concentration-out on single dyes (interpolation check)
 cv = []
 allitems = [(k, c, lab) for k, s in single.items() for c, lab in zip(s["total_dye_conc_%owf"], lab_of(s))]
 for j in range(len(allitems)):

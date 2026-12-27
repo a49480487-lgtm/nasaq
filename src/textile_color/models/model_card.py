@@ -1,5 +1,3 @@
-"""Static, honest description of the model's scope. Served by GET /api/model/info."""
-
 LIMITATIONS = [
     {"title": "Synthetic process effects",
      "body": "Yellow / Red / Blue dye spectra are calibrated on 15 real PolyU measurements (Levafix CA on cotton) and "

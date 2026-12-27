@@ -1,10 +1,3 @@
-"""Hybrid forward model: Kubelka-Munk physics + XGBoost residual ensemble.
-
-  Lab_pred = Lab_KM(conc, 100% fixation)  +  mean_k residual_k(recipe, process, Lab_KM)
-
-The ensemble spread (std across members) is the uncertainty estimate.
-v1 baseline written to unblock the API/UI; the model owner is expected to improve it.
-"""
 import joblib
 import numpy as np
 from xgboost import XGBRegressor
@@ -37,7 +30,7 @@ class HybridModel(ForwardModel):
         params.update(xgb_params)
         self.members = []
         for k in range(n_members):
-            idx = rng.choice(len(F), size=len(F), replace=True)      # bootstrap -> diversity
+            idx = rng.choice(len(F), size=len(F), replace=True)
             m = XGBRegressor(random_state=seed + k, **params)
             m.fit(F[idx], R[idx])
             self.members.append(m)
@@ -47,7 +40,7 @@ class HybridModel(ForwardModel):
         X = as_array(X)
         km = km_lab(X)
         F = self._features(X, km)
-        return km, np.stack([m.predict(F) for m in self.members])    # (k, n, 3)
+        return km, np.stack([m.predict(F) for m in self.members])
 
     def predict(self, X):
         km, P = self._member_preds(X)

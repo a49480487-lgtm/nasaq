@@ -1,4 +1,3 @@
-"""Per-user state (dyes, history), fabric properties (GSM / thickness) and Raman classification."""
 import json
 import random
 from pathlib import Path
@@ -20,7 +19,6 @@ from .auth import current_user
 ROOT = Path(__file__).resolve().parents[1]
 router = APIRouter(prefix="/api", tags=["models"])
 
-# ------------------------------------------------------------------ per-user state
 STATE_KEYS = {"dyes", "history"}
 
 
@@ -51,7 +49,6 @@ def put_state(key: str, body: StateIn, user: dict = Depends(current_user)):
     return {"ok": True}
 
 
-# ------------------------------------------------------------------ fabric
 def _load(cls, path):
     return cls.load(path) if Path(path).exists() else None
 
@@ -66,7 +63,6 @@ def _json(path):
 
 
 class FabricDetails(ApiModel):
-    """Optional descriptive inputs. When given, the more accurate EXTENDED GSM model is used."""
     fabric_details: str = Field(max_length=80)
     yarn_process: str = Field(max_length=60)
     comments: str = Field(max_length=80)
@@ -114,7 +110,6 @@ def fabric_info(user: dict = Depends(current_user)):
             "options": ext.get("vocab"), "option_defaults": ext.get("defaults"), **info}
 
 
-# ------------------------------------------------------------------ raman
 _DEMO = None
 
 
@@ -137,7 +132,6 @@ def raman_classify(body: RamanIn, user: dict = Depends(current_user)):
 
 @router.get("/raman/sample")
 def raman_sample(user: dict = Depends(current_user)):
-    """A random held-out spectrum with its true labels, so the page can be tried without any file."""
     global _DEMO
     if _DEMO is None:
         _DEMO = _json(ROOT / "models/raman_v1/demo_spectra.json")

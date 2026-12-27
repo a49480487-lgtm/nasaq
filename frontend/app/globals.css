@@ -55,11 +55,6 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/*
-  Warm greige planner palette.
-  Canvas #DDD5CE -> #BDB0A6, translucent white surfaces, ink #231E1B, muted #76695F.
-  Accents: apricot #E8964B, blush #E2A7A2, sage #7E9F7F, lavender #A99CC6, sky #8FB3C7.
-*/
 :root {
   color-scheme: light;
   --canvas-top: #ddd5ce;
@@ -67,9 +62,9 @@
   --canvas-bottom: #bdb0a6;
   --background: transparent;
   --foreground: #2a2421;
-  --card: rgba(255, 255, 255, 0.46);
+  --card: rgba(255, 255, 255, 0.55);
   --card-foreground: #2a2421;
-  --popover: #f8f3ed;
+  --popover: #f4f4f4;
   --popover-foreground: #2a2421;
   --primary: #231e1b;
   --primary-foreground: #f2ede7;
@@ -111,9 +106,9 @@
   --canvas-bottom: #2b2521;
   --background: transparent;
   --foreground: #f2ede7;
-  --card: rgba(255, 255, 255, 0.07);
+  --card: rgba(255, 255, 255, 0.06);
   --card-foreground: #f2ede7;
-  --popover: #241f1c;
+  --popover: #262628;
   --popover-foreground: #f2ede7;
   --primary: #f2ede7;
   --primary-foreground: #1a1715;
@@ -174,7 +169,6 @@
   }
 }
 
-/* Soft frosted surface used by cards, the nav pill and floating controls. */
 @utility surface {
   background-color: var(--card);
   backdrop-filter: blur(18px);
@@ -184,7 +178,6 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
-/* Colour picker: lightness slider (gradient track set inline) */
 .tci-range {
   -webkit-appearance: none;
   appearance: none;
@@ -212,7 +205,6 @@
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
 }
 
-/* Arabic layout: keep codes, ranges and units left-to-right inside RTL text */
 [dir='rtl'] .font-mono,
 [dir='rtl'] .tabular-nums,
 [dir='rtl'] input[type='number'],
@@ -225,3 +217,15 @@
 [dir='rtl'] code,
 [dir='rtl'] kbd,
 [dir='rtl'] samp { direction: ltr; unicode-bidi: isolate; unicode-bidi: plaintext; }
+
+html {
+  background: #e8e8e8;
+}
+
+html.dark {
+  background: #1c1c1e;
+}
+
+body {
+  background: transparent !important;
+}

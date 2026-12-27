@@ -2,7 +2,6 @@ import numpy as np
 
 
 def non_dominated(points) -> np.ndarray:
-    """points (n, k), all minimised -> boolean mask of non-dominated rows."""
     p = np.asarray(points, float)
     keep = np.ones(len(p), bool)
     for i in range(len(p)):

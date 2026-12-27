@@ -1,5 +1,3 @@
-"""Cotton Color Prediction, 10-Color Shade Palette, User-Isolated Reactive Dyes & Formulations DB,
-Spectral Data, Lab Measurements, Prediction Logs, and Model Performance Analytics."""
 from __future__ import annotations
 
 import json
@@ -54,10 +52,8 @@ def confidence_label(uncertainty: float) -> str:
     return "Low"
 
 
-# ------------------------------------------------------------------ 10 Base Cotton Colors & Shades
 @router.get("/palette")
 def cotton_palette(user: dict = Depends(current_user)):
-    """Return the 10 base cotton colors (each with 6 light-to-dark shades) and cotton fabric profiles."""
     model = get_model()
     model_ver, data_src = model_provenance(model)
     return {
@@ -69,7 +65,6 @@ def cotton_palette(user: dict = Depends(current_user)):
     }
 
 
-# ------------------------------------------------------------------ Cotton Recipe Prediction
 class LabIn(BaseModel):
     L: float
     a: float
@@ -89,7 +84,6 @@ class CottonRecipePredictIn(BaseModel):
 
 @router.post("/predict-recipe")
 def cotton_predict_recipe(body: CottonRecipePredictIn, user: dict = Depends(current_user)):
-    """Predict 1/2/3-dye Reactive Dye recipe using ONLY model-calibrated dyes, log prediction, and return provenance."""
     if not body.target_hex and not body.target_lab:
         raise HTTPException(422, "Either target_hex or target_lab is required.")
     model = get_model()
@@ -109,7 +103,6 @@ def cotton_predict_recipe(body: CottonRecipePredictIn, user: dict = Depends(curr
     res["data_source"] = data_src
     res["confidence"] = confidence_label(res["uncertainty"])
 
-    # Log every prediction per user in prediction_logs
     with db.connect() as c:
         c.execute(
             """INSERT INTO prediction_logs
@@ -138,7 +131,6 @@ def cotton_predict_recipe(body: CottonRecipePredictIn, user: dict = Depends(curr
     return res
 
 
-# ------------------------------------------------------------------ Reactive Dyes Database (Shared + Private)
 class DyeShadeIn(BaseModel):
     label: str = Field(min_length=1, max_length=60)
     pct_owf: float = Field(ge=0.0, le=20.0)
@@ -196,7 +188,6 @@ def _row_to_dye(row: sqlite3.Row, has_spectrum: bool = False) -> dict:
 
 @router.get("/dyes")
 def list_reactive_dyes(user: dict = Depends(current_user)):
-    """Return shared base catalog dyes (user_id IS NULL) + this user's private dyes only."""
     with db.connect() as c:
         rows = c.execute(
             """SELECT d.*, CASE WHEN s.id IS NOT NULL THEN 1 ELSE 0 END AS has_spectrum
@@ -211,7 +202,6 @@ def list_reactive_dyes(user: dict = Depends(current_user)):
 
 @router.post("/dyes", status_code=201)
 def create_reactive_dye(body: ReactiveDyeCreateIn, user: dict = Depends(current_user)):
-    """Create a user-private reactive dye. Not marked model_supported until spectral calibration & validation."""
     with db.connect() as c:
         next_num = c.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM reactive_dyes").fetchone()[0]
         code = (body.code or f"UD-{user['id']}-{next_num:03d}").strip().upper()
@@ -237,7 +227,6 @@ def create_reactive_dye(body: ReactiveDyeCreateIn, user: dict = Depends(current_
 
 @router.post("/dyes/{dye_id}/spectra", status_code=201)
 def upsert_dye_spectrum(dye_id: int, body: DyeSpectrumIn, user: dict = Depends(current_user)):
-    """Attach measured K/S spectral data to a user's own dye (pending model retraining & mixture testing)."""
     if len(body.wavelengths) != len(body.ks_values):
         raise HTTPException(422, "wavelengths and ks_values must have identical length.")
     if any(v < 0 for v in body.ks_values):
@@ -279,7 +268,6 @@ def delete_reactive_dye(dye_id: int, user: dict = Depends(current_user)):
     return {"ok": True}
 
 
-# ------------------------------------------------------------------ Dyeing Formulations Database (Strictly Isolated)
 class RecipeDyeItemIn(BaseModel):
     commercial_name: str
     manufacturer: str = ""
@@ -373,7 +361,6 @@ def _row_to_recipe(row: sqlite3.Row) -> dict:
 
 @router.get("/recipes")
 def list_dyeing_recipes(user: dict = Depends(current_user)):
-    """Return ONLY the authenticated user's own dyeing recipes."""
     with db.connect() as c:
         rows = c.execute(
             "SELECT * FROM dyeing_recipes WHERE user_id = ? ORDER BY id DESC",
@@ -457,7 +444,6 @@ def create_dyeing_recipe(body: DyeingRecipeCreateIn, user: dict = Depends(curren
 
 @router.patch("/recipes/{recipe_id}/measurement")
 def record_actual_measurement(recipe_id: int, body: MeasurementUpdateIn, user: dict = Depends(current_user)):
-    """Record actual spectrophotometer measurement for the user's own recipe and append to lab_measurements."""
     with db.connect() as c:
         row = c.execute(
             "SELECT * FROM dyeing_recipes WHERE id = ? AND user_id = ?",
@@ -528,10 +514,8 @@ def delete_dyeing_recipe(recipe_id: int, user: dict = Depends(current_user)):
     return {"ok": True}
 
 
-# ------------------------------------------------------------------ Model Performance & Logs Analytics
 @router.get("/analytics")
 def cotton_analytics(user: dict = Depends(current_user)):
-    """Per-user prediction logs, real lab measurement accuracy, and registered model versions."""
     with db.connect() as c:
         models = c.execute("SELECT * FROM model_versions ORDER BY id ASC").fetchall()
         preds = c.execute(

@@ -79,7 +79,7 @@ export function RecommendationCards({
             </div>
 
             <dl className="mt-3 grid grid-cols-2 gap-px border-y bg-border sm:grid-cols-4">
-              <Metric label="Colour difference (ΔE00)">
+              <Metric label="Color difference (ΔE00)">
                 <DeltaEPill value={c.deltaE} />
               </Metric>
               <Metric label="Chance of passing">

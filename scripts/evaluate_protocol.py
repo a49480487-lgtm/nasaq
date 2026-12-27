@@ -1,27 +1,3 @@
-"""Evaluation protocol: grouped CV, leave-one-dye-out, structural OOD, baselines, intervals.
-
-Every number in the results document comes from this script. It exists because the v1
-project reported a single random split, which lets near-duplicate recipes sit on both
-sides of the split and flatters every model.
-
-Regimes
-  random          5-fold, rows shuffled (reference only; optimistic)
-  recipe_group    5-fold grouped by recipe group (dye pattern + depth band)
-  leave_dye_out   3 folds, each holding out all single-dye samples of one dye
-  ood             train on everything except the structural OOD set, test on it
-
-Models
-  physics         Kubelka-Munk at 100% fixation, no process model
-  xgb_raw         XGBoost on the eight raw features
-  svr_rbf         RBF support vector regression on standardised features
-  hybrid          Kubelka-Munk + XGBoost residual ensemble (the shipped model)
-
-Metrics
-  mean / median / p90 dE00, fraction at or below 1 and 2, R2 per channel, and the
-  conformal coverage of a 90% bound fitted inside each training fold.
-
-Run:  python scripts/evaluate_protocol.py
-"""
 import json
 import sys
 from pathlib import Path
@@ -89,7 +65,6 @@ def run_regime(df, folds, label):
     rows = []
     for k, (tr_idx, te_idx) in enumerate(folds):
         tr, te = df.iloc[tr_idx], df.iloc[te_idx]
-        # inner calibration split inside the training fold, so coverage is honest
         inner = tr.sample(frac=0.25, random_state=k)
         core = tr.drop(inner.index)
         for name in MODELS:
@@ -128,7 +103,6 @@ def main():
     rows += run_regime(df, regimes["recipe_group"], "recipe_group")
     rows += run_regime(all_df, regimes["ood"], "ood")
 
-    # leave-one-dye-out: single-dye samples only
     single = df[(df[["yellow_pct", "red_pct", "blue_pct"]] > 0).sum(axis=1) == 1].reset_index(drop=True)
     dye = single[["yellow_pct", "red_pct", "blue_pct"]].values.argmax(1)
     folds = [(np.where(dye != d)[0], np.where(dye == d)[0]) for d in range(3)]

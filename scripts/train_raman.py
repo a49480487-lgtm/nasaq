@@ -1,5 +1,3 @@
-"""Pick the best classifier per task by 5-fold CV, evaluate on a held-out 20 %, save models + demo spectra.
-Run: python scripts/train_raman.py"""
 import json, sys, time
 from datetime import date
 from pathlib import Path

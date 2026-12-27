@@ -1,15 +1,3 @@
-"""Search used by the web UI.
-
-v2 delegates to the chance-constrained optimiser (optimization/chance.py) and keeps the
-response shape the frontend already consumes, adding the calibrated fields:
-
-  bound90   upper bound on the realised dE00 at the calibrated level
-  pPass     probability that the recipe meets the requested tolerance
-  costBreakdown  dyes, salt, alkali, water, energy, machine time
-
-The cost model prices water, energy and machine time, so a process setting that buys a
-little accuracy at 80 C now has to pay for it.
-"""
 from dataclasses import dataclass
 
 import numpy as np

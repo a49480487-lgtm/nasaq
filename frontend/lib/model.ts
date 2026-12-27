@@ -1,17 +1,16 @@
 import { deltaE2000, hexToLab, linearRgbToHex, linearRgbToLab, type Lab } from './color'
 
-/** Dye concentrations in % on weight of fabric (owf). */
 export type Recipe = { yellow: number; red: number; blue: number }
 
 export type ProcessParams = {
-  salt: number // g/L
-  alkali: number // g/L
-  temperature: number // °C
-  time: number // min
-  liquorRatio: number // 1:x
+  salt: number
+  alkali: number
+  temperature: number
+  time: number
+  liquorRatio: number
 }
 
-export type Prices = { yellow: number; red: number; blue: number; salt: number; alkali: number } // USD/kg
+export type Prices = { yellow: number; red: number; blue: number; salt: number; alkali: number }
 
 export type Prediction = { hex: string; lab: Lab; exhaustion: number }
 
@@ -22,9 +21,7 @@ export type Candidate = {
   lab: Lab
   deltaE: number
   cost: number
-  /** upper bound on the realised dE00 at the calibrated level (90%) */
   uncertainty: number
-  /** probability that the recipe meets the requested tolerance, from the calibration set */
   pPass?: number
   onFront: boolean
   costBreakdown?: Record<string, number>
@@ -42,12 +39,8 @@ export const DEFAULT_PROCESS: ProcessParams = {
   liquorRatio: 10,
 }
 
-export const MAX_CONCENTRATION = 3 // per dye, = max in the training data
+export const MAX_CONCENTRATION = 3
 
-/**
- * Training domain of the synthetic dataset (mirrors models/v1/metrics.json -> domain, which the
- * Model Information page reads live from the API). Used here for client-side extrapolation warnings.
- */
 export const TRAINING_DOMAIN = {
   totalConcentration: [0, 9],
   salt: [20, 80],
@@ -57,11 +50,7 @@ export const TRAINING_DOMAIN = {
   liquorRatio: [6, 20],
 } as const
 
-// ---- DEMO ONLY ------------------------------------------------------------------------
-// predict / exhaustion / uncertainty below are a toy model used ONLY to seed the demo history
-// (lib/sample-data.ts). Real predictions and recommendations come from the FastAPI backend.
 
-// Absorption (K/S per 1% owf) in linear R, G, B bands for the three reactive primaries.
 const DYE_KS: Record<keyof Recipe, [number, number, number]> = {
   yellow: [0.03, 0.1, 7.2],
   red: [0.22, 5.6, 2.1],
@@ -126,7 +115,6 @@ export function domainWarnings(recipe: Recipe, p: ProcessParams): string[] {
   return out
 }
 
-/** Approximate 1σ prediction uncertainty of ΔE00 from the ensemble spread. */
 export function uncertainty(recipe: Recipe, p: ProcessParams) {
   const total = totalConcentration(recipe)
   let u = 0.22 + 0.07 * total

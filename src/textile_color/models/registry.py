@@ -1,5 +1,3 @@
-"""Single place the backend gets its model from.
-TEXTILE_MODEL=physics|hybrid. Default: hybrid if models/v1/hybrid.joblib exists, else physics."""
 import os
 from pathlib import Path
 from .base import ForwardModel
@@ -14,11 +12,6 @@ def hybrid_available() -> bool:
 
 
 def get_calibrator():
-    """The split-conformal calibrator that ships with the trained model.
-
-    Falls back to a deliberately conservative multiplier when no calibration file exists,
-    so a missing file can never make an interval look tighter than it is.
-    """
     from ..uncertainty.conformal import ConformalCalibrator
     f = MODEL_DIR / "calibration.json"
     if f.exists():

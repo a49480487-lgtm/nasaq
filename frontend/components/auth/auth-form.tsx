@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -9,7 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
-export function AuthForm({ mode, demo = false }: { mode: 'login' | 'register'; demo?: boolean }) {
+export function AuthForm({ mode: initial }: { mode: 'login' | 'register' }) {
+  const [mode, setMode] = useState(initial)
   const router = useRouter()
   const next = useSearchParams().get('next')
   const [error, setError] = useState<string | null>(null)
@@ -29,6 +29,8 @@ export function AuthForm({ mode, demo = false }: { mode: 'login' | 'register'; d
       })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(j?.detail ?? 'Something went wrong')
+      document.getElementById('account')?.classList.add('opacity-0', 'scale-95')
+      await new Promise((done) => setTimeout(done, 500))
       router.replace(next && next.startsWith('/') && !next.startsWith('//') ? next : '/')
       router.refresh()
     } catch (err) {
@@ -79,19 +81,11 @@ export function AuthForm({ mode, demo = false }: { mode: 'login' | 'register'; d
             {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
             {isLogin ? 'Sign in' : 'Create account'}
           </Button>
-          {demo && isLogin && (
-            <a
-              href="/api/auth/demo"
-              className="text-center text-sm font-medium text-foreground underline underline-offset-4"
-            >
-              Open the demo account
-            </a>
-          )}
           <p className="text-center text-sm text-muted-foreground">
             {isLogin ? 'New here? ' : 'Already have an account? '}
-            <Link href={isLogin ? '/register' : '/login'} className="font-medium text-foreground underline underline-offset-4">
+            <button type="button" className="font-medium text-foreground underline underline-offset-4" onClick={() => { setMode(isLogin ? 'register' : 'login'); setError(null) }}>
               {isLogin ? 'Create an account' : 'Sign in'}
-            </Link>
+            </button>
           </p>
         </form>
       </CardContent>

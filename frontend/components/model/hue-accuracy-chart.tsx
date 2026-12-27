@@ -4,10 +4,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 
 type Row = { family: string; deltaE: number; samples: number }
 
-/**
- * Bars drawn as HTML rather than SVG: under RTL an SVG axis label is placed by the
- * text anchor and overruns the plot, so the family names live in their own column.
- */
 export function HueAccuracyChart({ data, mean }: { data: Row[]; mean: number }) {
   const max = Math.max(mean, ...data.map((d) => d.deltaE), 0.001) * 1.2
   const pct = (v: number) => `${Math.min(100, (v / max) * 100)}%`

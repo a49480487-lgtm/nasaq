@@ -1,13 +1,3 @@
-"""Unified SQLite persistence layer (8 tables):
-1. users              - user accounts
-2. user_state         - per-user JSON workspace state
-3. reactive_dyes      - shared base catalog (user_id IS NULL) + per-user private dyes (user_id = uid)
-4. dye_spectra        - measured K/S spectral curves per dye (required for model_supported = 1)
-5. dyeing_recipes     - strictly user-isolated cotton dyeing formulations (user_id NOT NULL)
-6. lab_measurements   - real spectrophotometer measurements linked to recipes and users
-7. prediction_logs    - per-user audit log of forward & inverse AI predictions
-8. model_versions     - model registry with architecture, honest data source, and metrics
-"""
 from __future__ import annotations
 
 import json
@@ -417,7 +407,6 @@ def init() -> None:
         );
         """)
 
-        # Safe schema upgrades for any pre-existing SQLite DB
         _ensure_column(c, "reactive_dyes", "user_id", "INTEGER REFERENCES users(id) ON DELETE CASCADE")
         _ensure_column(c, "reactive_dyes", "model_supported", "INTEGER NOT NULL DEFAULT 0")
         _ensure_column(c, "reactive_dyes", "calibration_source", "TEXT NOT NULL DEFAULT 'Catalog only'")
@@ -426,7 +415,6 @@ def init() -> None:
         _ensure_column(c, "dyeing_recipes", "model_version", "TEXT NOT NULL DEFAULT 'HybridModel'")
         _ensure_column(c, "dyeing_recipes", "data_source", "TEXT NOT NULL DEFAULT 'PolyU 2025 calibrated K/S + Hybrid AI'")
 
-        # Ensure indexes for fast isolated queries
         c.executescript("""
         CREATE INDEX IF NOT EXISTS idx_reactive_dyes_user ON reactive_dyes(user_id);
         CREATE INDEX IF NOT EXISTS idx_dyeing_recipes_user ON dyeing_recipes(user_id);
@@ -434,7 +422,6 @@ def init() -> None:
         CREATE INDEX IF NOT EXISTS idx_prediction_logs_user ON prediction_logs(user_id, created_at);
         """)
 
-        # Seed shared base reactive dyes (user_id IS NULL) once
         shared_count = c.execute("SELECT COUNT(*) FROM reactive_dyes WHERE user_id IS NULL").fetchone()[0]
         if shared_count == 0:
             for d in SEED_REACTIVE_DYES:
@@ -453,11 +440,9 @@ def init() -> None:
                     ),
                 )
         else:
-            # Ensure model_supported flags on existing seeded dyes are accurate
             c.execute("UPDATE reactive_dyes SET model_supported = 1, calibration_source = 'PolyU 2025 real single-dye cotton reflectance measurements (D65/10°)' WHERE user_id IS NULL AND model_slot IN ('yellow', 'red', 'blue')")
             c.execute("UPDATE reactive_dyes SET model_supported = 0, calibration_source = 'Catalog only — requires measured K/S spectra & lab validation before AI use' WHERE user_id IS NULL AND (model_slot IS NULL OR model_slot NOT IN ('yellow', 'red', 'blue'))")
 
-        # Seed calibrated K/S spectra ONLY for the 3 PolyU-verified primary dyes
         slot_index = {"yellow": 0, "red": 1, "blue": 2}
         wl_list = [int(w) for w in WL]
         for slot, idx in slot_index.items():
@@ -474,7 +459,6 @@ def init() -> None:
                     (row["id"], json.dumps(wl_list), json.dumps(ks_list), "PolyU 2025 calibrated cotton reflectance (D65/10°)"),
                 )
 
-        # Seed model_versions registry, with the live metrics when the trained model is present
         live = Path(__file__).resolve().parents[1] / "models" / "v1" / "metrics.json"
         seed_versions = [dict(mv) for mv in SEED_MODEL_VERSIONS]
         if live.exists():

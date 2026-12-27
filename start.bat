@@ -3,9 +3,6 @@ setlocal enabledelayedexpansion
 title Nasaq
 cd /d "%~dp0"
 
-rem ---------- locate the application folder ----------
-rem The project root is the folder that contains pyproject.toml. It is normally build\,
-rem but this also works if the whole thing was unzipped one level deeper.
 set "ROOT="
 if exist "%~dp0build\pyproject.toml" set "ROOT=%~dp0build"
 if not defined ROOT if exist "%~dp0pyproject.toml" set "ROOT=%~dp0"
@@ -22,7 +19,6 @@ if not defined ROOT (
   pause
   exit /b 1
 )
-rem strip a trailing backslash so "%ROOT%\x" never becomes "C:\x"
 if "%ROOT:~-1%"=="\" set "ROOT=%ROOT:~0,-1%"
 set "PORT_API=8000"
 set "PORT_WEB=3000"
@@ -31,9 +27,7 @@ if not exist "%ROOT%\logs" mkdir "%ROOT%\logs"
 echo.
 echo ==^> Nasaq: preparing the app in %ROOT%
 
-rem ---------- Python ----------
 set "PY="
-rem the py launcher is the most reliable way in; the bare "python" can be the Store stub
 where py >nul 2>&1 && set "PY=py -3"
 if not defined PY (
   where python >nul 2>&1 && set "PY=python"
@@ -106,7 +100,6 @@ if errorlevel 1 (
   )
 )
 
-rem ---------- Node ----------
 set "PKG="
 where pnpm >nul 2>&1 && set "PKG=pnpm"
 if not defined PKG (
@@ -163,7 +156,6 @@ if not exist ".next\BUILD_ID" (
   )
 )
 
-rem ---------- already running? ----------
 curl -s -o nul --max-time 2 http://127.0.0.1:%PORT_WEB%/ >nul 2>&1
 if not errorlevel 1 (
   echo.
@@ -173,7 +165,6 @@ if not errorlevel 1 (
   exit /b 0
 )
 
-rem ---------- backend ----------
 curl -s -o nul --max-time 1 http://127.0.0.1:%PORT_API%/api/health >nul 2>&1
 if not errorlevel 1 (
   echo.
@@ -204,7 +195,6 @@ if not defined OK (
 :backend_ready
 echo ==^> Calculation service is ready
 
-rem ---------- interface ----------
 echo.
 echo ==^> Starting the app
 cd /d "%ROOT%\frontend"

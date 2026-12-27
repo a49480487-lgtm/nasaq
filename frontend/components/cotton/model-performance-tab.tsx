@@ -18,7 +18,6 @@ export function ModelPerformanceTab({ analytics }: { analytics: CottonAnalyticsR
 
   return (
     <div className="flex flex-col gap-6">
-      {/* KPI Summary */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard label="My Predictions Logged" value={String(summary.predictions)} hint="Forward + Cotton recipe runs" />
         <MetricCard label="My Saved Formulations" value={String(summary.recipes)} hint="Isolated to your account" />
@@ -34,7 +33,6 @@ export function ModelPerformanceTab({ analytics }: { analytics: CottonAnalyticsR
         />
       </div>
 
-      {/* Model Versions & Honest Data Sources */}
       <Card className="gap-0 py-0">
         <CardHeader className="border-b py-4">
           <CardTitle>Registered AI Models &amp; Data Provenance</CardTitle>
@@ -71,7 +69,6 @@ export function ModelPerformanceTab({ analytics }: { analytics: CottonAnalyticsR
         </CardContent>
       </Card>
 
-      {/* Lab Measurements vs Model Predictions */}
       <Card className="gap-0 py-0">
         <CardHeader className="border-b py-4">
           <CardTitle>Real Lab Measurements ({lab_measurements.length})</CardTitle>
@@ -127,7 +124,6 @@ export function ModelPerformanceTab({ analytics }: { analytics: CottonAnalyticsR
         </CardContent>
       </Card>
 
-      {/* Recent Prediction Logs */}
       <Card className="gap-0 py-0">
         <CardHeader className="border-b py-4">
           <CardTitle>Recent Prediction Logs ({recent_predictions.length})</CardTitle>

@@ -1,4 +1,3 @@
-"""Batch sheet PDF: a real file the dyer can save and carry to the machine."""
 from __future__ import annotations
 
 from io import BytesIO
@@ -54,7 +53,6 @@ def batch_sheet(body: BatchSheetRequest, user: dict = Depends(current_user)):
     c.drawString(20 * mm, y, f"Batch {body.batch_kg:g} kg · {body.fabric_type} · {body.fabric_gsm:g} g/m2")
     y -= 12 * mm
 
-    # colour comparison: target beside predicted
     for label, hexv, x in (("Target", body.target_hex, 20 * mm), ("Predicted", body.predicted_hex, 80 * mm)):
         c.setFillColorRGB(0.95, 0.93, 0.91)
         c.rect(x, y - 18 * mm, 40 * mm, 18 * mm, stroke=1, fill=1)
@@ -70,12 +68,11 @@ def batch_sheet(body: BatchSheetRequest, user: dict = Depends(current_user)):
         c.setFont("Helvetica-Bold", 9)
         c.drawString(x, y - 24 * mm, f"{label} {hexv.upper()}")
     c.setFont("Helvetica", 10)
-    c.drawString(140 * mm, y - 6 * mm, f"Colour difference {body.predicted_delta_e:.2f}")
+    c.drawString(140 * mm, y - 6 * mm, f"Color difference {body.predicted_delta_e:.2f}")
     c.setFont("Helvetica", 8)
     c.drawString(140 * mm, y - 11 * mm, "under 1 close match · 1-2 lab check · above 2 far off")
     y -= 34 * mm
 
-    # recipe
     c.setFont("Helvetica-Bold", 11)
     c.drawString(20 * mm, y, "Recipe")
     y -= 6 * mm

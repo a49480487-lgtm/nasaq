@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { FASTAPI_URL, TOKEN_COOKIE } from '@/lib/backend'
 
-/** Forwards /api/* to FastAPI and attaches the JWT from the httpOnly cookie (the browser never sees the token). */
 async function forward(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params
   const token = request.cookies.get(TOKEN_COOKIE)?.value
@@ -19,7 +18,7 @@ async function forward(request: NextRequest, { params }: { params: Promise<{ pat
     })
     const text = await res.text()
     const out = new NextResponse(text, { status: res.status, headers: { 'Content-Type': res.headers.get('content-type') ?? 'application/json' } })
-    if (res.status === 401 && token) out.cookies.delete(TOKEN_COOKIE) // expired or invalid token
+    if (res.status === 401 && token) out.cookies.delete(TOKEN_COOKIE)
     return out
   } catch {
     return NextResponse.json({ detail: 'Backend unavailable. Is the FastAPI server running?' }, { status: 502 })

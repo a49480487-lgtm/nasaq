@@ -1,13 +1,14 @@
 'use client'
 
+import { ShellRibbon } from '@/components/dye/shell-ribbon'
+import { Brand } from '@/components/brand'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { LogOut, Menu, X } from 'lucide-react'
+import { ChevronDown, LogOut, Menu, X } from 'lucide-react'
 import { AppSidebar } from './app-sidebar'
-import { NAV_ITEMS } from './nav-items'
+import { NAV_GROUPS, NAV_ITEMS } from './nav-items'
 
-// pages whose copy is actually translated; everything else keeps an LTR layout
 const TRANSLATED = ['/', '/start', '/cotton', '/recommend', '/dyes', '/history', '/fabric', '/raman', '/model']
 import { cn } from '@/lib/utils'
 import { ThemeToggle } from '@/components/theme-provider'
@@ -36,6 +37,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-svh flex-col">
+      <ShellRibbon />
       <div
         className={cn('fixed inset-0 z-40 bg-[#2a2421]/35 backdrop-blur-[2px] transition-opacity lg:hidden', mobileOpen ? 'opacity-100' : 'pointer-events-none opacity-0')}
         onClick={() => setMobileOpen(false)}
@@ -74,8 +76,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link href="/" className="flex shrink-0 items-center gap-2.5">
               <LogoMark />
               <span className="hidden leading-tight sm:block">
-                <span className="block text-[13px] font-semibold tracking-[-0.01em]">Textile Color</span>
-                <span className="block text-[10px] font-medium tracking-[0.16em] text-muted-foreground uppercase">Intelligence</span>
+                <Brand className="text-[30px]" />
               </span>
             </Link>
 
@@ -108,7 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <nav aria-label="Main" className="mt-2.5 hidden lg:block">
             <ul className="flex flex-wrap items-center gap-0.5 rounded-full bg-white/55 p-1.5 shadow-[0_1px_2px_rgba(70,50,40,0.06),0_4px_14px_-10px_rgba(70,50,40,0.2),inset_0_1px_0_rgba(255,255,255,0.8)] ring-1 ring-white/60 backdrop-blur-[18px] dark:bg-white/8 dark:ring-white/10">
-              {NAV_ITEMS.map((item) => {
+              {NAV_ITEMS.filter((item) => item.group === 'main').map((item) => {
                 const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
                 return (
                   <li key={item.href} className="min-w-0">
@@ -125,6 +126,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       <item.icon className="size-3.5" aria-hidden="true" />
                       {lang === 'ar' && 'labelAr' in item ? item.labelAr : item.label}
                     </Link>
+                  </li>
+                )
+              })}
+              {NAV_GROUPS.filter((group) => group.id !== 'main').map((group) => {
+                const items = NAV_ITEMS.filter((item) => item.group === group.id)
+                const current = items.some((item) => pathname.startsWith(item.href))
+                return (
+                  <li key={group.id} className="group relative">
+                    <button type="button" aria-haspopup="true" className={cn('flex items-center gap-1 rounded-full px-3 py-1.5 text-[12.5px] font-medium', current ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
+                      {lang === 'ar' ? group.labelAr : group.label}
+                      <ChevronDown className="size-3.5" aria-hidden="true" />
+                    </button>
+                    <div className="invisible absolute start-0 top-full z-50 pt-2 group-focus-within:visible group-hover:visible">
+                      <ul className="min-w-52 rounded-2xl bg-popover p-1.5 shadow-lg ring-1 ring-border">
+                        {items.map((item) => (
+                          <li key={item.href}>
+                            <Link href={item.href} onClick={(e) => e.currentTarget.blur()} aria-current={pathname.startsWith(item.href) ? 'page' : undefined} className="flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] whitespace-nowrap hover:bg-accent aria-[current=page]:font-semibold">
+                              <item.icon className="size-3.5" aria-hidden="true" />
+                              {lang === 'ar' ? item.labelAr : item.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </li>
                 )
               })}
@@ -164,7 +189,6 @@ function LangToggle() {
   )
 }
 
-/** Honest label: this page has not been translated yet, so say so instead of half-switching. */
 function EnglishOnlyNotice() {
   const { lang } = useLang()
   const pathname = usePathname()

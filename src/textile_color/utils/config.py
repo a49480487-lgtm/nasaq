@@ -11,6 +11,5 @@ def _config_dir() -> Path:
 
 @lru_cache(maxsize=None)
 def load_config(name: str) -> dict:
-    """load_config('dyes') -> dict from configs/dyes.yaml"""
     with open(_config_dir() / f"{name}.yaml", encoding="utf-8") as f:
         return yaml.safe_load(f)

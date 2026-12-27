@@ -49,7 +49,6 @@ function swatchCard(label: string, hex: string, lab: Lab) {
     </div>`
 }
 
-/** Opens a print-ready dyeing batch sheet and invokes browser Print / Save as PDF. */
 export function exportDyeingReportPdf(data: DyeingPdfReportData) {
   if (typeof window === 'undefined') return
   const win = window.open('', '_blank', 'width=920,height=780')
@@ -101,7 +100,7 @@ export function exportDyeingReportPdf(data: DyeingPdfReportData) {
   <div class="header">
     <div>
       <h1>${esc(data.title)}</h1>
-      <div class="muted">Textile Color Intelligence · Cotton Reactive Dyeing Batch Report</div>
+      <div class="muted">Nasaq · Cotton Reactive Dyeing Batch Report</div>
     </div>
     <div style="text-align:right">
       <div class="mono"><strong>${esc(data.code || 'DRAFT')}</strong></div>

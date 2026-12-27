@@ -9,6 +9,7 @@ import { useStore } from '@/components/store-provider'
 import { TargetColorPanel } from './target-color-panel'
 import { ProcessPanel } from './process-panel'
 import { DyeInputsPanel } from './dye-inputs-panel'
+import { FabricCompare } from '@/components/dye/fabric-compare'
 import { ColorComparison } from './color-comparison'
 import { RecommendationCards } from './recommendation-cards'
 import { ParetoChart } from './pareto-chart'
@@ -19,7 +20,7 @@ import { DEFAULT_PROCESS, costBreakdown, type OptimizationResult, type ProcessPa
 
 type RunInput = { targetHex: string; process: ProcessParams; maxDeltaE: number }
 
-const INITIAL_TARGET = '#B05A3C' // terracotta: reachable with the real Levafix Y/R/B (navy is not, see Dye gamut)
+const INITIAL_TARGET = '#B05A3C'
 
 export function RecommendWorkspace() {
   const { prices, addHistory, history } = useStore()
@@ -29,6 +30,7 @@ export function RecommendWorkspace() {
   const [manual, setManual] = useState<Recipe>({ yellow: 1.3, red: 1.2, blue: 0.2 })
   const [run, setRun] = useState<RunInput>({ targetHex: INITIAL_TARGET, process: DEFAULT_PROCESS, maxDeltaE: 1 })
   const [running, setRunning] = useState(false)
+  const [dyed, setDyed] = useState({ hex: '', batch: 0 })
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set())
 
@@ -41,7 +43,6 @@ export function RecommendWorkspace() {
   const runId = useRef(0)
   const predSeq = useRef(0)
 
-  // ---- real backend: recommendations (FastAPI /api/recommend) ----
   const runOptimization = useCallback(async () => {
     const id = ++runId.current
     setRunning(true)
@@ -57,16 +58,12 @@ export function RecommendWorkspace() {
     } finally {
       if (id === runId.current) setRunning(false)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetHex, process, maxDeltaE, prices])
 
   useEffect(() => {
     runOptimization()
-    // first run on mount only
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // ---- real backend: live forward prediction for the manual recipe (debounced, race-safe) ----
   const manualKey = `${manual.yellow}|${manual.red}|${manual.blue}|${process.salt}|${process.alkali}|${process.temperature}|${process.time}|${process.liquorRatio}|${targetHex}|${manualRetryTick}`
   useEffect(() => {
     const seq = ++predSeq.current
@@ -83,7 +80,7 @@ export function RecommendWorkspace() {
         })
         .catch((e) => {
           if (e?.name === 'AbortError' || seq !== predSeq.current) return
-          setManualPred(null) // Never show a stale prediction as if it were the new result
+          setManualPred(null)
           setManualError(e instanceof Error ? e.message : 'Prediction failed')
           setManualLoading(false)
         })
@@ -92,7 +89,6 @@ export function RecommendWorkspace() {
       clearTimeout(t)
       ctrl.abort()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [manualKey])
 
   const selected = result
@@ -148,7 +144,13 @@ export function RecommendWorkspace() {
               <RotateCcw data-icon="inline-start" />
               Reset
             </Button>
-            <Button onClick={() => runOptimization()} disabled={running}>
+            <Button
+              onClick={() => {
+                setDyed((d) => ({ hex: targetHex, batch: d.batch + 1 }))
+                runOptimization()
+              }}
+              disabled={running}
+            >
               {running ? <Loader2 data-icon="inline-start" className="animate-spin" /> : <Sparkles data-icon="inline-start" />}
               {running ? 'Optimizing…' : stale ? 'Run optimization' : 'Re-run'}
             </Button>
@@ -158,7 +160,7 @@ export function RecommendWorkspace() {
 
       <div className="grid gap-6 xl:grid-cols-[22rem_minmax(0,1fr)]">
         <div className="flex flex-col gap-6">
-          <TargetColorPanel value={targetHex} onChange={setTargetHex} process={process} maxDeltaE={maxDeltaE} />
+          <TargetColorPanel dyed={dyed.hex === targetHex ? dyed : { hex: '', batch: dyed.batch }} value={targetHex} onChange={(hex) => { setTargetHex(hex); setDyed((d) => ({ ...d, hex: '' })) }} process={process} maxDeltaE={maxDeltaE} />
           <DyeInputsPanel value={manual} onChange={setManual} />
           <ProcessPanel value={process} onChange={setProcess} maxDeltaE={maxDeltaE} onMaxDeltaEChange={setMaxDeltaE} />
         </div>
@@ -254,6 +256,7 @@ export function RecommendWorkspace() {
               </p>
             </div>
             <div className="flex flex-col gap-6">
+              {dyed.batch > 0 && <FabricCompare target={run.targetHex} predicted={selected.hex} />}
               <RecommendationCards
                 recommendations={result.recommendations}
                 targetHex={run.targetHex}

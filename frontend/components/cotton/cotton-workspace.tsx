@@ -46,7 +46,6 @@ export function CottonWorkspace() {
   const [loadingInit, setLoadingInit] = useState(true)
   const [initError, setInitError] = useState<string | null>(null)
 
-  // User inputs for Cotton Dyeing Prediction
   const [fabricType, setFabricType] = useState('cotton_single_jersey')
   const [gsm, setGsm] = useState(180)
   const [fabricWeightKg, setFabricWeightKg] = useState(100)
@@ -57,7 +56,6 @@ export function CottonWorkspace() {
   const [selectedShadeName, setSelectedShadeName] = useState('Medium')
   const [selectedShadeId, setSelectedShadeId] = useState<string | null>(null)
 
-  // Prediction output
   const [prediction, setPrediction] = useState<CottonRecipePredictResponse | null>(null)
   const [predicting, setPredicting] = useState(false)
   const [predictError, setPredictError] = useState<string | null>(null)
@@ -133,8 +131,6 @@ export function CottonWorkspace() {
     if (!loadingInit && !initError) {
       runPrediction()
     }
-    // run automatically when shade or initial load finishes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadingInit, selectedShadeId])
 
   const handleSelectShade = (color: CottonBaseColor, shade: CottonShade) => {
@@ -236,7 +232,6 @@ export function CottonWorkspace() {
         </TabsList>
 
         <TabsContent value="predict" className="flex flex-col gap-6">
-          {/* 10 Base Cotton Colors & Shades */}
           <CottonPaletteCard
             colors={colors}
             selectedHex={targetHex}
@@ -245,7 +240,6 @@ export function CottonWorkspace() {
           />
 
           <div className="grid gap-6 xl:grid-cols-[23rem_minmax(0,1fr)]">
-            {/* Left Column: User Inputs (Cotton Type, GSM, Weight, Target Color, Max Dyes) */}
             <Card className="h-fit">
               <CardHeader>
                 <CardTitle>Cotton Dyeing Inputs</CardTitle>
@@ -355,7 +349,6 @@ export function CottonWorkspace() {
               </CardContent>
             </Card>
 
-            {/* Right Column: Color Comparison + Proposed Dyes + Process Conditions */}
             <div className="flex min-w-0 flex-col gap-6">
               {predictError && (
                 <Card className="flex-row items-center gap-3 border-destructive/40 px-4 py-3 text-sm">
@@ -366,7 +359,6 @@ export function CottonWorkspace() {
 
               {prediction && (
                 <>
-                  {/* Side-by-side Target vs Predicted Comparison (HEX, RGB, CIELAB, ΔE2000) */}
                   <ColorComparison
                     targetHex={prediction.target.hex}
                     targetLab={prediction.target.lab}
@@ -377,7 +369,6 @@ export function CottonWorkspace() {
                     uncertainty={prediction.uncertainty}
                   />
 
-                  {/* Proposed Reactive Dye Recipe & Batch Quantities */}
                   <Card>
                     <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
                       <div>
@@ -498,7 +489,6 @@ export function CottonWorkspace() {
                         </TableFooter>
                       </Table>
 
-                      {/* 1-Dye / 2-Dye / 3-Dye Alternatives Comparison */}
                       {prediction.alternatives.length > 1 && (
                         <div className="rounded-lg border bg-muted/30 p-3">
                           <p className="mb-2 text-xs font-medium text-muted-foreground">1 / 2 / 3 Reactive Dye Comparison</p>
@@ -524,7 +514,6 @@ export function CottonWorkspace() {
                     </CardContent>
                   </Card>
 
-                  {/* Recommended Technical Dyeing Process Conditions */}
                   <Card>
                     <CardHeader>
                       <div className="flex flex-wrap items-center justify-between gap-2">

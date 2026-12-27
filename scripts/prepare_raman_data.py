@@ -1,4 +1,3 @@
-"""Merge the six per-colour Raman CSVs into one compressed file.  Run: python scripts/prepare_raman_data.py <dir with *_cleaned.csv>"""
 import sys
 from pathlib import Path
 import pandas as pd

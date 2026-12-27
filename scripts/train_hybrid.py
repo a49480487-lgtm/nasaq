@@ -1,14 +1,3 @@
-"""Train the hybrid forward model, calibrate it, and write every number the app shows.
-
-Outputs (models/v1/):
-  hybrid.joblib       the 5-member Kubelka-Munk + XGBoost residual ensemble
-  metrics.json        accuracy on val / test / OOD, per shade family, per illuminant
-  calibration.json    the split-conformal calibrator (one-sided bound on dE00)
-  claims.json         every headline number with the script, data hash and timestamp
-  manifest.json       dataset version and file hashes, so a reader can reproduce a number
-
-Run:  python scripts/train_hybrid.py
-"""
 import hashlib
 import json
 import platform
@@ -45,7 +34,6 @@ WL_COLS = [c for c in te.columns if c.startswith("R") and c[1:].isdigit()]
 
 
 def json_safe(obj):
-    """Replace NaN and infinity with None so the API can serve the file as strict JSON."""
     import math
     if isinstance(obj, dict):
         return {k: json_safe(v) for k, v in obj.items()}
@@ -75,13 +63,6 @@ def spectrum(df: pd.DataFrame) -> np.ndarray:
 
 
 def spectral_proxy(conc: np.ndarray, lab: np.ndarray) -> np.ndarray:
-    """The Kubelka-Munk spectrum that best matches each predicted colour.
-
-    The model predicts CIELAB, not a spectrum, so any statement about a second illuminant
-    needs one. For each sample we scale the recipe along the fixation axis until the KM
-    colour is closest to the model's prediction, and use that spectrum. It is a proxy,
-    labelled as one wherever a multi-illuminant number appears.
-    """
     ks = np.arange(0.20, 1.61, 0.05)
     de = np.stack([delta_e2000(reflectance_to_lab(km_reflectance(conc * k)), lab) for k in ks])
     k_best = ks[np.argmin(de, axis=0)]
@@ -115,7 +96,6 @@ def evaluate(model, df: pd.DataFrame, calibrator: ConformalCalibrator | None = N
         "by_family": hue,
         "error_distribution": _hist(de),
     }
-    # multi-illuminant, on the model's spectral proxy vs the measured spectrum
     if WL_COLS:
         R_true = spectrum(df)
         R_pred = spectral_proxy(X[:, :3], mean)
@@ -166,7 +146,6 @@ t0 = time.time()
 model = HybridModel().fit(tr[FEATURES], tr[TARGETS].values, n_members=5, seed=42)
 print(f"trained 5-member ensemble in {time.time() - t0:.1f}s")
 
-# --- conformal calibration on the validation split -------------------------
 Xva, Yva = va[FEATURES].values, va[TARGETS].values
 mu_va, sd_va = model.predict_with_uncertainty(Xva)
 sigma_va = np.sqrt((sd_va ** 2).sum(1))
@@ -218,7 +197,6 @@ info = {
 }
 (OUT / "metrics.json").write_text(json.dumps(json_safe(info), ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
 
-# --- claims: every headline number with where it came from ------------------
 def claim(key, value, unit, source, note=""):
     return {"key": key, "value": value, "unit": unit, "source": source, "note": note}
 

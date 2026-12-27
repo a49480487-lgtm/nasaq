@@ -38,7 +38,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setThemeState(initial)
       applyTheme(initial)
     } catch {
-      /* ignore storage errors */
     }
   }, [])
 
@@ -48,7 +47,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, next)
     } catch {
-      /* ignore */
     }
   }, [])
 
@@ -59,7 +57,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       try {
         localStorage.setItem(STORAGE_KEY, next)
       } catch {
-        /* ignore */
       }
       return next
     })

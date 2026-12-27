@@ -1,9 +1,3 @@
-"""Inverse search: target colour -> recipes (Differential Evolution + cost trade-off).
-
-recommend() runs one DE per cost weight, pools the results, keeps the non-dominated
-(deltaE, cost) set, and returns up to 3 labelled picks: best match / balanced / lowest cost.
-Works with ANY ForwardModel (mock physics now, real hybrid later) - no code change.
-"""
 from dataclasses import dataclass, asdict
 import numpy as np
 from scipy.optimize import differential_evolution
@@ -21,12 +15,12 @@ PROCESS_NAMES = FEATURES[3:]
 @dataclass
 class Recommendation:
     label: str
-    recipe: dict            # {"yellow": %, "red": %, "blue": %}
-    process: dict           # {"salt_gL": ..., ...}
-    lab_pred: list          # predicted [L, a, b]
+    recipe: dict
+    process: dict
+    lab_pred: list
     delta_e: float
     cost: float
-    uncertainty: float      # mean predicted std over L,a,b (0 if model gives none)
+    uncertainty: float
     meets_tolerance: bool
     hex_target: str
     hex_pred: str
@@ -59,7 +53,7 @@ def recommend(target_lab, model: ForwardModel, available=tuple(DYE_NAMES),
         bounds += [(proc[n]["min"], proc[n]["max"]) for n in PROCESS_NAMES]
     fixed_process = np.array([proc[n]["default"] for n in PROCESS_NAMES], float)
 
-    def expand(v):                     # v (n, n_vars) -> X (n, 8)
+    def expand(v):
         n = len(v)
         X = np.zeros((n, 8))
         for j, i in enumerate(used):
@@ -74,7 +68,7 @@ def recommend(target_lab, model: ForwardModel, available=tuple(DYE_NAMES),
 
     cands = []
     for lam in cost_weights:
-        def objective(x, lam=lam):     # x: (n_vars, S) because vectorized=True
+        def objective(x, lam=lam):
             _, _, de, cost = evaluate(x.T)
             return de + lam * cost / cost_ref
         c = de_cfg["differential_evolution"]
@@ -82,10 +76,9 @@ def recommend(target_lab, model: ForwardModel, available=tuple(DYE_NAMES),
                                      tol=c["tol"], seed=seed, polish=False,
                                      vectorized=True, updating="deferred")
         v = res.x.reshape(1, -1).copy()
-        v[:, :len(used)] = np.round(v[:, :len(used)], decimals)   # practical recipes
+        v[:, :len(used)] = np.round(v[:, :len(used)], decimals)
         cands.append(v[0])
 
-    # cheapest recipe that stays inside the tolerance (explicit constraint via penalty)
     for tol in (max_delta_e, 0.5 * max_delta_e):
         def objective_tol(x, tol=tol):
             _, _, de_, cost_ = evaluate(x.T)

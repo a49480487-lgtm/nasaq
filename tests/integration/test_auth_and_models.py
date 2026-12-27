@@ -14,7 +14,7 @@ def test_register_login_me():
     e = _email()
     r = anon.post("/api/auth/register", json={"email": e, "password": "password123", "name": "Ali"})
     assert r.status_code == 201 and r.json()["user"]["email"] == e
-    r2 = anon.post("/api/auth/login", json={"email": e.upper(), "password": "password123"})   # email is case-insensitive
+    r2 = anon.post("/api/auth/login", json={"email": e.upper(), "password": "password123"})
     assert r2.status_code == 200
     me = anon.get("/api/auth/me", headers={"Authorization": f"Bearer {r2.json()['access_token']}"})
     assert me.json()["name"] == "Ali"
@@ -51,7 +51,7 @@ def test_fabric_predict_is_sensible():
     r = c.post("/api/fabric/predict", json=base).json()
     assert 120 < r["gsm"]["value"] < 200 and 0.4 < r["thickness_mm"]["value"] < 1.2 and r["thickness_mm"]["label_source"] == "synthetic"
     longer = c.post("/api/fabric/predict", json={**base, "stitch_length_mm10": 32}).json()
-    assert longer["gsm"]["value"] < r["gsm"]["value"]            # looser knit -> lighter fabric
+    assert longer["gsm"]["value"] < r["gsm"]["value"]
     assert c.post("/api/fabric/predict", json={**base, "stitch_length_mm10": 90}).status_code == 422
     assert "stitch_length_mm10" in c.post("/api/fabric/predict", json={**base, "stitch_length_mm10": 60}).json()["out_of_range"]
 
@@ -71,7 +71,7 @@ def test_fabric_extended_model_and_validation():
     info = c.get("/api/fabric/info").json()
     d = info["option_defaults"]
     assert set(info["options"]) == {"fabric_details", "yarn_process", "comments"}
-    assert info["gsm"]["extended_unseen_combination_cv"]["mae"] < info["gsm"]["unseen_combination_cv"]["mae"]   # the extra inputs must help
+    assert info["gsm"]["extended_unseen_combination_cv"]["mae"] < info["gsm"]["unseen_combination_cv"]["mae"]
     r = c.post("/api/fabric/predict", json=base).json()
     e = c.post("/api/fabric/predict", json={**base, "details": d}).json()
     assert r["model_used"] == "base" and e["model_used"] == "extended" and 120 < e["gsm"]["value"] < 200

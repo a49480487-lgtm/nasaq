@@ -1,4 +1,3 @@
-"""Train GSM (REAL labels) and thickness (SYNTHETIC labels) models.  Run: python scripts/train_fabric.py"""
 import json, sys, time
 from datetime import date
 from pathlib import Path
@@ -23,10 +22,8 @@ for t in ("gsm", "thickness_mm"):
     out[t] = metrics(te[t].values.astype(float), pred[t][0], tr[t].mean())
 lin = LinearRegression().fit(engineer(tr), tr.gsm)
 out["gsm"]["baseline_mae_linear_regression"] = float(mean_absolute_error(te.gsm, lin.predict(engineer(te))))
-# leakage check: identical input combinations in train and test
 key = lambda d: d[FEATURES].round(2).astype(str).agg("|".join, axis=1)
 overlap = float(key(te).isin(set(key(tr))).mean())
-# stricter check: GroupKFold where whole input combinations are held out (unseen combos) + label-noise floor
 from sklearn.model_selection import GroupKFold
 from xgboost import XGBRegressor
 grp = key(tr).factorize()[0]
@@ -38,7 +35,6 @@ for a, b in GroupKFold(5).split(Xtr, tr.gsm, grp):
 med = tr.groupby(grp).gsm.transform("median"); cnt = tr.groupby(grp).gsm.transform("size")
 noise_floor = float(np.mean(np.abs(tr.gsm[cnt >= 2] - med[cnt >= 2])))
 out["gsm"]["unseen_combination_cv"] = {"mae": float(np.mean(cv_mae)), "r2": float(np.mean(cv_r2)), "folds": 5}
-# same CV for the EXTENDED model (4 inputs + fabric details + yarn process + comments), same folds, same constraints
 ext_mae, ext_r2 = [], []
 voc = m.vocab
 Xext = engineer_ext(tr, voc); mono_e = tuple(GSM_MONOTONE.get(c, 0) for c in Xext.columns)
@@ -49,7 +45,6 @@ out["gsm"]["extended_unseen_combination_cv"] = {"mae": float(np.mean(ext_mae)), 
                                                 "extra_inputs": EXTRA_CAT, "vocab": voc,
                                                 "defaults": {c: str(tr[c].mode().iloc[0]) for c in EXTRA_CAT}}
 out["gsm"]["label_noise_floor_mae"] = noise_floor
-# coverage of +-2 sigma (ensemble) for GSM
 cov = float(np.mean(np.abs(te.gsm.values - pred["gsm"][0]) <= 2 * np.maximum(pred["gsm"][1], 1e-9)))
 info = {"model": "FabricModel v1 (5-member XGBoost ensemble per target)", "trained_on": date.today().isoformat(),
         "features": FEATURES, "train_rows": int(len(tr)), "test_rows": int(len(te)), "domain": m.domain, "full_range": m.full_range,

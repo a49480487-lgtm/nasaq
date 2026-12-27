@@ -9,17 +9,17 @@ uvicorn api.main:app --host 127.0.0.1 --port 8000 --log-level info &
 API_PID=$!
 
 for i in $(seq 1 120); do
-  if curl -sf http://127.0.0.1:8000/api/health >/dev/null 2>&1; then
-    echo "[nasaq] API ready after ${i}s"
-    break
-  fi
-  sleep 1
+ if curl -sf http://127.0.0.1:8000/api/health >/dev/null 2>&1; then
+ echo "[nasaq] API ready after ${i}s"
+ break
+ fi
+ sleep 1
 done
 
 if ! curl -sf http://127.0.0.1:8000/api/health >/dev/null 2>&1; then
-  echo "[nasaq] API did not come up; keeping the process alive so the log stays visible"
-  wait $API_PID
-  exit 1
+ echo "[nasaq] API did not come up; keeping the process alive so the log stays visible"
+ wait $API_PID
+ exit 1
 fi
 
 echo "[nasaq] seeding the demo account"

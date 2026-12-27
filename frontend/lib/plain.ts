@@ -1,4 +1,3 @@
-/** Plain-language readings of the numbers, in both languages, so nobody needs the notation. */
 
 export type Lang = 'en' | 'ar'
 
@@ -6,7 +5,7 @@ export type Plain = { headline: string; verdict: string; tone: 'success' | 'warn
 
 const WORDS = {
   en: {
-    diff: (v: string) => `expected colour difference ${v}`,
+    diff: (v: string) => `expected color difference ${v}`,
     none: 'no estimate yet',
     run: 'Run the steps to see a prediction',
     close: 'Close enough to try a lab dip',
@@ -33,7 +32,6 @@ const WORDS = {
   },
 } as const
 
-/** Turn a predicted colour difference into what it means in the works. */
 export function plainDelta(de: number | null | undefined, lang: Lang = 'en'): Plain {
   const w = WORDS[lang]
   if (de == null || Number.isNaN(de)) return { headline: w.none, verdict: w.run, tone: 'warning' }
@@ -53,11 +51,10 @@ export function plainChance(p: number | null | undefined, lang: Lang = 'en'): st
   return w.chanceNone
 }
 
-/** The role of each recommendation, in words rather than model names. */
 export const ROLE: Record<Lang, Record<string, string>> = {
   en: {
-    accuracy: 'Closest to your colour',
-    balanced: 'Best balance of colour and cost',
+    accuracy: 'Closest to your color',
+    balanced: 'Best balance of color and cost',
     cost: 'Cheapest option',
   },
   ar: {

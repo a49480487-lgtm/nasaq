@@ -10,11 +10,11 @@ import { Pill } from '@/components/shared'
 import { apiReach, type ReachResponse } from '@/lib/api'
 import { hexToLab, isValidHex, normalizeHex } from '@/lib/color'
 import type { ProcessParams } from '@/lib/model'
+import { FabricSwatch } from '@/components/dye/fabric-swatch'
 import { ColorPicker } from './color-picker'
 
 type Reach = { state: 'loading' } | { state: 'ok'; data: ReachResponse } | { state: 'error' }
 
-/** Live check: can the available dyes actually produce the picked colour? */
 function useReach(hex: string, process: ProcessParams): Reach {
   const [reach, setReach] = useState<Reach>({ state: 'loading' })
   const key = JSON.stringify(process)
@@ -30,7 +30,6 @@ function useReach(hex: string, process: ProcessParams): Reach {
       clearTimeout(t)
       ctrl.abort()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hex, key])
   return reach
 }
@@ -78,11 +77,13 @@ export function TargetColorPanel({
   onChange,
   process,
   maxDeltaE,
+  dyed,
 }: {
   value: string
   onChange: (hex: string) => void
   process: ProcessParams
   maxDeltaE: number
+  dyed: { hex: string; batch: number }
 }) {
   const [draft, setDraft] = useState(value)
   useEffect(() => setDraft(value), [value])
@@ -96,6 +97,7 @@ export function TargetColorPanel({
         <CardDescription>Drag on the palette, set lightness, type a hex code or pick a preset</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
+        <FabricSwatch hex={dyed.hex} batch={dyed.batch} className="h-56" />
         <div className="flex gap-3">
           <span
             className="block size-20 shrink-0 rounded-lg shadow-[inset_0_0_0_1px_rgb(0_0_0/0.14)]"

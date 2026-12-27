@@ -1,4 +1,3 @@
-"""Raman spectrum classification: (1) dye colour group (6 classes), (2) exposure week (8 classes)."""
 import warnings
 
 import joblib
@@ -22,13 +21,12 @@ def load(path) -> tuple[pd.DataFrame, np.ndarray, np.ndarray]:
     return d, d[spec].values.astype(float), shifts
 
 
-def _normalise(X):                       # per-spectrum scaling so absolute intensity does not matter
+def _normalise(X):
     X = np.asarray(X, float)
     return X / np.maximum(np.abs(X).max(axis=1, keepdims=True), 1e-12)
 
 
 def detrend_snv(X):
-    """Remove a cubic baseline from each spectrum, then standard-normal-variate scaling (best by CV)."""
     X = np.asarray(X, float)
     t = np.linspace(0, 1, X.shape[1])
     out = np.array([r - np.polyval(np.polyfit(t, r, 3), t) for r in X])

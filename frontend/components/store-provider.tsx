@@ -18,7 +18,6 @@ type Store = {
 
 const StoreContext = createContext<Store | null>(null)
 
-/** Dyes and history live in the signed-in user's account (backend /api/state/*), not in the browser. */
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [dyes, setDyes] = useState<Dye[]>(INITIAL_DYES)
   const [history, setHistory] = useState<HistoryEntry[]>([])

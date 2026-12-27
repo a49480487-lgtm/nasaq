@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 
 const SEEN_KEY = 'nasaq.hints.dismissed'
 
-/** A small, dismissible explanation of a term, sitting next to the term itself. */
 export function InfoHint({ term, children }: { term: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false)
   const [dismissed, setDismissed] = useState(false)
@@ -15,7 +14,6 @@ export function InfoHint({ term, children }: { term: string; children: React.Rea
       const seen: string[] = raw ? JSON.parse(raw) : []
       setDismissed(seen.includes(term))
     } catch {
-      /* private mode: keep the hint */
     }
   }, [term])
 
@@ -28,7 +26,6 @@ export function InfoHint({ term, children }: { term: string; children: React.Rea
       if (!seen.includes(term)) seen.push(term)
       window.localStorage.setItem(SEEN_KEY, JSON.stringify(seen))
     } catch {
-      /* ignore */
     }
   }
 

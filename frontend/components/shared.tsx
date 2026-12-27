@@ -83,7 +83,6 @@ export const usd = (v: number, digits = 3) =>
 export const formatDateTime = (iso: string) =>
   new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
 
-/** Marks pages whose numbers are seeded demo data, not produced by the model/backend. */
 export function DemoNotice({ children }: { children?: React.ReactNode }) {
   return (
     <div className="mb-5 rounded-[18px] bg-white/45 px-4 py-2.5 text-[11.5px] leading-relaxed text-muted-foreground ring-1 ring-[rgba(90,70,60,0.13)] backdrop-blur-[18px] dark:bg-white/6 dark:ring-white/10">

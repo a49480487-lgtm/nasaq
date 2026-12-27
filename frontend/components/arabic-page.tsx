@@ -13,7 +13,6 @@ const ARABIC = /[\u0600-\u06FF]/
 const originals = new WeakMap<Node, string>()
 const attrOriginals = new WeakMap<Element, Record<string, string>>()
 
-/** Keys that start and end with a Latin letter only match whole words. */
 function matcher(key: string): RegExp | null {
   if (!/^[A-Za-z]/.test(key) || !/[A-Za-z0-9)]$/.test(key)) return null
   const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -22,7 +21,6 @@ function matcher(key: string): RegExp | null {
 
 const MATCHERS = KEYS.map((k) => [k, matcher(k)] as const)
 
-/** Sentences whose numbers change with the data, rewritten rather than looked up. */
 const RULES: [RegExp, string][] = [
   [/\(error ([\d.]+) → ([\d.]+) g\/m² on unseen combinations\)/g, '(الخطأ من $1 إلى $2 g/m² في تركيبات ما اتدربش عليها)'],
   [
@@ -52,7 +50,6 @@ const RULES: [RegExp, string][] = [
   [/^(.+) color (#[0-9A-Fa-f]{6})$/g, '$1 لون $2'],
 ]
 
-/** Names we keep exactly as written, shielded from the shorter words inside them. */
 const IDENTITY = KEYS.filter((k) => AR[k] === k && k.length > 4)
 
 function protect(text: string, out: string[], back: string[]): string {
@@ -69,7 +66,6 @@ function protect(text: string, out: string[], back: string[]): string {
 
 function translateText(text: string): string {
   if (ARABIC.test(text)) return text
-  // a Colour Index name is a stored identifier: never translated, never reordered
   if (/^[\s·]*C\.I\.\s/.test(text)) return text
   const tokens: string[] = []
   const names: string[] = []
@@ -93,7 +89,6 @@ function translateText(text: string): string {
   return out
 }
 
-// codes, ranges and units must not be reordered by the RTL paragraph direction
 const LTR_TOKEN =
   /(#[0-9A-Fa-f]{6}\b|±\s?\d+(?:[.,]\d+)?(?:\s?ΔE)?(?:\s?\(1σ\))?|\bΔE\s?≤?\s?\d+(?:\.\d+)?|\bRGB\([^)]*\)|\b\d+(?:\.\d+)?(?:\s?(?:%|g\/L|kg|°C|min|mm|g\/m²|ΔE))|\b\d+(?:\.\d+)?\s*[-–]\s*\d+(?:\.\d+)?\b|\b\d+:\d+\b|\bpH\s?\d+(?:\.\d+)?)/g
 
@@ -116,7 +111,6 @@ function isolateBidi(root: Node) {
     const value = node.nodeValue ?? ''
     if (!value.trim()) continue
     if (!ARABIC.test(value)) {
-      // a cell that is only a code, a number or a unit stays left-to-right as a whole
       if (/[A-Za-z0-9]/.test(value)) node.parentNode?.replaceChild(ltrSpan(value), node)
       continue
     }
@@ -138,7 +132,6 @@ function isolateBidi(root: Node) {
 
 const SEPARATOR = /^\s*[-–—/·:±×x]\s*$/
 
-/** Puts a range, a percentage or a divided pair back into one left-to-right run. */
 function mergeSpans(root: ParentNode) {
   root.querySelectorAll('[data-bidi="ltr"]').forEach((span) => {
     let next = span.nextSibling
@@ -211,10 +204,6 @@ function restore(node: Node) {
   node.childNodes.forEach(restore)
 }
 
-/**
- * Translates the visible page into Arabic in place. English comes back on a reload, because
- * bidi isolation rewrites text nodes and an in-place restore would leave Arabic fragments behind.
- */
 export function ArabicPage() {
   const { lang } = useLang()
 

@@ -9,7 +9,7 @@ export default function RamanPage() {
     <>
       <PageHeader
         title="Raman analysis"
-        description="Classify a Raman spectrum of a dyed fabric: dye colour group and exposure (fading) stage."
+        description="Classify a Raman spectrum of a dyed fabric: dye color group and exposure (fading) stage."
       />
       <RamanWorkspace />
     </>

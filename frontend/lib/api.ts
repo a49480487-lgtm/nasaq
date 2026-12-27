@@ -71,7 +71,6 @@ export const apiPredict = (b: { recipe: Recipe; process: ProcessParams; target_h
 export const apiRecommend = (b: { target_hex: string; process: ProcessParams; max_delta_e: number; prices: Prices }, signal?: AbortSignal) =>
   post<OptimizationResult>('/api/recommend', b, signal)
 
-// ---- Cotton Color Prediction & Reactive Dyes / Formulations DB ----
 
 export type CottonShade = {
   id: string

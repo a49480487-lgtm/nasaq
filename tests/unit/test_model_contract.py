@@ -13,7 +13,7 @@ def test_columns_in_data_match_contract():
 def test_physics_matches_km_columns_in_dataset():
     pred = get_model("physics").predict(df[FEATURES])
     de = delta_e2000(pred, df[["L_km", "a_km", "b_km"]].values)
-    assert de.mean() < 0.15            # same physics as the data generator
+    assert de.mean() < 0.15
 
 
 def test_shapes_and_uncertainty():

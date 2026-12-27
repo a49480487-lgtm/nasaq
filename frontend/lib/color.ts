@@ -71,7 +71,6 @@ export function labToHex({ L, a, b }: Lab): string {
 const rad = (d: number) => (d * Math.PI) / 180
 const deg = (r: number) => (r * 180) / Math.PI
 
-/** CIEDE2000 colour difference (kL = kC = kH = 1). */
 export function deltaE2000(lab1: Lab, lab2: Lab): number {
   const { L: L1, a: a1, b: b1 } = lab1
   const { L: L2, a: a2, b: b2 } = lab2
@@ -129,7 +128,6 @@ export function formatLab(lab: Lab) {
   return `L*\u00a0${lab.L.toFixed(1)}  a*\u00a0${lab.a.toFixed(1)}  b*\u00a0${lab.b.toFixed(1)}`
 }
 
-/** Grading for ΔE00 against the tolerance in force, so the label never contradicts the number. */
 export function gradeDeltaE(
   de: number,
   tolerance = 1,
