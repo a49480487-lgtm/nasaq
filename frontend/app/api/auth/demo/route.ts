@@ -1,7 +1,16 @@
 import { NextResponse } from 'next/server'
 import { FASTAPI_URL, TOKEN_COOKIE, TOKEN_MAX_AGE } from '@/lib/backend'
 
-export async function GET() {
+function baseUrl(request: Request): string {
+  const configured = process.env.NEXT_PUBLIC_BASE_URL
+  if (configured) return configured
+  const h = request.headers
+  const host = h.get('x-forwarded-host') ?? h.get('host')
+  const proto = h.get('x-forwarded-proto') ?? new URL(request.url).protocol.replace(':', '')
+  return host ? `${proto}://${host}` : new URL(request.url).origin
+}
+
+export async function GET(request: Request) {
   if (process.env.DEMO_AUTOLOGIN !== '1') {
     return NextResponse.json({ detail: 'Demo sign-in is disabled.' }, { status: 404 })
   }
@@ -17,7 +26,7 @@ export async function GET() {
     if (!res.ok) {
       return NextResponse.json({ detail: 'Demo account missing. Run: python scripts/seed_demo.py' }, { status: res.status })
     }
-    const out = NextResponse.redirect(new URL('/model', process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'))
+    const out = NextResponse.redirect(new URL('/model', baseUrl(request)))
     out.cookies.set(TOKEN_COOKIE, json.access_token, {
       httpOnly: true,
       sameSite: 'lax',
