@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     if (!res.ok) {
       return NextResponse.json({ detail: 'Demo account missing. Run: python scripts/seed_demo.py' }, { status: res.status })
     }
-    const out = NextResponse.redirect(new URL('/model', baseUrl(request)))
+    const out = NextResponse.redirect(new URL('/', baseUrl(request)))
     out.cookies.set(TOKEN_COOKIE, json.access_token, {
       httpOnly: true,
       sameSite: 'lax',
