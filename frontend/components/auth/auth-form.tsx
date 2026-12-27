@@ -87,6 +87,13 @@ export function AuthForm({ mode: initial }: { mode: 'login' | 'register' }) {
               {isLogin ? 'Create an account' : 'Sign in'}
             </button>
           </p>
+          {isLogin && (
+            <p className="text-center text-sm text-muted-foreground">
+              <a href="/api/auth/demo" className="font-medium text-foreground underline underline-offset-4">
+                Open the demo account
+              </a>
+            </p>
+          )}
         </form>
       </CardContent>
     </Card>
